@@ -41,10 +41,18 @@
             <div class="table-wrap">
                 <table>
                     <thead>
-                    <tr><th>Cliente</th><th>Lote</th><th class="num">Total</th><th class="hide-sm">Cuotas</th><th class="hide-sm">Próx. vencimiento</th><th>Estado</th><th></th></tr>
+                    <tr><th>Cliente</th><th>Lote</th><th class="num">Total</th><th class="hide-sm">Pagado</th><th class="num">Falta pagar</th><th class="hide-sm">Próx. vencimiento</th><th>Estado</th><th></th></tr>
                     </thead>
                     <tbody>
                     @foreach ($ventas as $v)
+                        @php
+                            // Mismo criterio que la ficha: cobrado = entrega + cuotas pagadas; falta = total en cuotas - pagado.
+                            $pagadoCuotas = (float) $v->pagado_cuotas;
+                            $cobrado = (float) $v->entrega_inicial + $pagadoCuotas;
+                            $totalAPagar = (float) $v->entrega_inicial + $v->totalEnCuotas();
+                            $falta = max($v->totalEnCuotas() - $pagadoCuotas, 0);
+                            $porcentaje = $totalAPagar > 0 ? min(100, (int) floor($cobrado / $totalAPagar * 100)) : 0;
+                        @endphp
                         <tr>
                             <td>
                                 <a href="{{ route('ventas.show', $v) }}" class="row-link cell-main">
@@ -63,16 +71,30 @@
                                 <strong>{{ $v->dinero($v->precio_total) }}</strong>
                                 <div class="muted" style="font-size:12.5px">{{ $v->cantidad_cuotas }} × {{ $v->dinero($v->monto_cuota, false) }}</div>
                             </td>
-                            <td class="hide-sm" style="min-width:130px">
-                                <div style="font-size:12.5px;margin-bottom:5px" class="text-2">{{ $v->cuotas_pagadas_count }} de {{ $v->cuotas_count }} pagadas</div>
-                                <div class="progress"><div style="width: {{ $v->cuotas_count ? round($v->cuotas_pagadas_count / $v->cuotas_count * 100) : 0 }}%"></div></div>
+                            <td class="hide-sm pago-celda">
+                                <div class="pago-celda-top">
+                                    <span class="pago-pct">{{ $porcentaje }}%</span>
+                                    <span class="text-2">{{ $v->dinero($cobrado, false) }}</span>
+                                </div>
+                                <div class="progress progress-lg"><div style="width: {{ $porcentaje }}%"></div></div>
+                                <div class="muted" style="font-size:12px;margin-top:4px">{{ $v->cuotas_pagadas_count }} de {{ $v->cuotas_count }} cuotas</div>
+                            </td>
+                            <td class="num">
+                                @if ($falta > 0)
+                                    <span class="falta-monto">{{ $v->dinero($falta) }}</span>
+                                    <div class="muted" style="font-size:12.5px">{{ 100 - $porcentaje }}% restante</div>
+                                @else
+                                    <span class="falta-monto pagado">Pagado</span>
+                                @endif
                             </td>
                             <td class="hide-sm text-2">{{ $v->proximo_vencimiento ? \Illuminate\Support\Carbon::parse($v->proximo_vencimiento)->format('d/m/Y') : '—' }}</td>
                             <td>@include('ventas._situacion', ['situacion' => $v->situacion()])</td>
                             <td class="actions">
                                 <a href="{{ route('ventas.show', $v) }}" class="btn-icon" title="Ver ficha" aria-label="Ver ficha"><x-icon name="eye" :size="16" /></a>
                                 <a href="{{ route('ventas.extracto', $v) }}" target="_blank" class="btn-icon" title="Imprimir extracto" aria-label="Imprimir extracto"><x-icon name="printer" :size="16" /></a>
-                                <a href="{{ route('ventas.edit', $v) }}" class="btn-icon" title="Editar" aria-label="Editar"><x-icon name="pencil" :size="16" /></a>
+                                @if (auth()->user()->puedeEditar())
+                                    <a href="{{ route('ventas.edit', $v) }}" class="btn-icon" title="Editar" aria-label="Editar"><x-icon name="pencil" :size="16" /></a>
+                                @endif
                             </td>
                         </tr>
                     @endforeach

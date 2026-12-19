@@ -13,6 +13,21 @@
         </div>
     </div>
 
+    @if ($sinDesarrollador)
+        <div class="alert alert-info dev-aviso">
+            <x-icon name="code" />
+            <div>
+                <strong>Todavía no hay ningún desarrollador.</strong>
+                El desarrollador tiene todo lo del administrador y además la sección <strong>Configuración</strong>, desde donde se aplican las migraciones de la base de datos.
+            </div>
+            <form method="POST" action="{{ route('users.hacerme-desarrollador') }}"
+                  data-confirm="¿Convertirte en desarrollador? Después solo un desarrollador podrá asignar ese rol.">
+                @csrf
+                <button type="submit" class="btn btn-primary"><x-icon name="code" :size="16" /> Convertirme en desarrollador</button>
+            </form>
+        </div>
+    @endif
+
     <div class="card">
         <form method="GET" class="toolbar">
             <div class="input-icon">
@@ -42,7 +57,7 @@
             <div class="table-wrap">
                 <table>
                     <thead>
-                    <tr><th>Usuario</th><th>Rol</th><th class="hide-sm">Estado</th><th class="hide-sm">Alta</th><th></th></tr>
+                    <tr><th>Usuario</th><th>Rol</th><th class="hide-sm">Empresas</th><th class="hide-sm">Estado</th><th class="hide-sm">Alta</th><th></th></tr>
                     </thead>
                     <tbody>
                     @foreach ($users as $u)
@@ -58,6 +73,15 @@
                             </td>
                             <td><x-role-badge :role="$u->role" /></td>
                             <td class="hide-sm">
+                                @if ($u->isAdmin())
+                                    <span class="muted">Todas</span>
+                                @elseif (($empresasDe = $u->empresas()) === [])
+                                    <span class="badge badge-gray"><span class="dot"></span> Sin empresas</span>
+                                @else
+                                    <div class="emp-badges">@foreach ($empresasDe as $slug)<x-empresa-badge :slug="$slug" />@endforeach</div>
+                                @endif
+                            </td>
+                            <td class="hide-sm">
                                 @if ($u->active)
                                     <span class="badge badge-green"><span class="dot"></span> Activo</span>
                                 @else
@@ -66,6 +90,9 @@
                             </td>
                             <td class="hide-sm text-2">{{ $u->created_at?->format('d/m/Y') }}</td>
                             <td class="actions">
+                                @if ($u->isDeveloper() && ! auth()->user()->isDeveloper())
+                                    <span class="muted" style="font-size:12px" title="Solo un desarrollador puede modificarlo">Protegido</span>
+                                @else
                                 <a href="{{ route('users.edit', $u) }}" class="btn-icon" title="Editar" aria-label="Editar"><x-icon name="pencil" :size="16" /></a>
                                 @unless ($u->is(auth()->user()))
                                     <form method="POST" action="{{ route('users.destroy', $u) }}" data-confirm="¿Eliminar a {{ $u->name }}?">
@@ -74,6 +101,7 @@
                                         <button type="submit" class="btn-icon danger" title="Eliminar" aria-label="Eliminar"><x-icon name="trash" :size="16" /></button>
                                     </form>
                                 @endunless
+                                @endif
                             </td>
                         </tr>
                     @endforeach

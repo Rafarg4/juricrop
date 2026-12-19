@@ -51,7 +51,13 @@
                     <tbody>
                     @foreach ($recientes as $c)
                         <tr>
-                            <td><a href="{{ route('clientes.edit', $c) }}"><strong>{{ $c->apellido }}, {{ $c->nombre }}</strong></a></td>
+                            <td>
+                                @if (auth()->user()->puedeEditar())
+                                    <a href="{{ route('clientes.edit', $c) }}"><strong>{{ $c->apellido }}, {{ $c->nombre }}</strong></a>
+                                @else
+                                    <strong>{{ $c->apellido }}, {{ $c->nombre }}</strong>
+                                @endif
+                            </td>
                             <td>{{ $c->documento }}</td>
                             <td class="hide-sm text-2">{{ $c->telefono ?: '—' }}</td>
                             <td class="text-2">{{ $c->created_at?->format('d/m/Y') }}</td>

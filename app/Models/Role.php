@@ -13,8 +13,11 @@ class Role extends Model
 
     public const DEVELOPER = 'desarrollador';
 
+    /** Solo carga datos nuevos (clientes, ventas, pagos, seguimientos): no edita ni elimina. */
+    public const CARGA = 'carga';
+
     /** Roles base del sistema: no se pueden eliminar ni cambiar de slug. */
-    public const SYSTEM = [self::ADMIN, self::DEVELOPER];
+    public const SYSTEM = [self::ADMIN, self::DEVELOPER, self::CARGA];
 
     public function users(): HasMany
     {
@@ -27,6 +30,7 @@ class Role extends Model
         return match ($this->slug) {
             self::ADMIN => 'shield',
             self::DEVELOPER => 'code',
+            self::CARGA => 'plus',
             default => 'key',
         };
     }
@@ -39,6 +43,12 @@ class Role extends Model
             self::DEVELOPER => 'dev',
             default => 'sky',
         };
+    }
+
+    /** Roles que ven todas las empresas y no necesitan tenerlas asignadas. */
+    public function veTodasLasEmpresas(): bool
+    {
+        return in_array($this->slug, [self::ADMIN, self::DEVELOPER], true);
     }
 
     public function isSystem(): bool

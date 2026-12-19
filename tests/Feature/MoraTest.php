@@ -70,7 +70,7 @@ class MoraTest extends TestCase
 
     public function test_solo_admin_configura_la_mora(): void
     {
-        $dev = User::factory()->create(['role_id' => Role::where('slug', Role::DEVELOPER)->value('id')]);
+        $dev = User::factory()->conEmpresas()->create(['role_id' => Role::firstOrCreate(['slug' => 'operador'], ['name' => 'Operador'])->id]);
         $this->actingAs($dev)->get('/panel/configuracion/mora')->assertForbidden();
     }
 
@@ -167,7 +167,7 @@ class MoraTest extends TestCase
 
     public function test_solo_admin_condona(): void
     {
-        $dev = User::factory()->create(['role_id' => Role::where('slug', Role::DEVELOPER)->value('id')]);
+        $dev = User::factory()->conEmpresas()->create(['role_id' => Role::firstOrCreate(['slug' => 'operador'], ['name' => 'Operador'])->id]);
         $this->actingAs($dev);
         $this->pagar(1500000, ['condonar' => 22500, 'motivo_condonacion' => 'x'])->assertForbidden();
         $this->assertSame(0, Pago::count());

@@ -36,6 +36,7 @@ class VentaController extends Controller
                 'cuotas as cuotas_vencidas_count' => fn ($q) => $q->vencidas(),
             ])
             ->withMin(['cuotas as proximo_vencimiento' => fn ($q) => $q->where('estado', '!=', Cuota::PAGADA)], 'fecha_vencimiento')
+            ->withSum('cuotas as pagado_cuotas', 'monto_pagado')
             ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q
                 ->where('lote', 'like', "%{$search}%")
                 ->orWhere('manzana', 'like', "%{$search}%")

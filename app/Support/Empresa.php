@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\User;
+
 /**
  * Empresas / unidades de negocio del panel. La elegida se guarda en la sesión
  * y define qué módulos y qué clientes se ven.
@@ -23,7 +25,7 @@ class Empresa
         self::LA_RESERVA => ['nombre' => 'La Reserva', 'descripcion' => 'Loteamiento', 'color' => '#4f46e5', 'icon' => 'map'],
         self::LOS_OLIVOS => ['nombre' => 'Los Olivos', 'descripcion' => 'Loteamiento', 'color' => '#16a34a', 'icon' => 'map-pin'],
         self::JURIDICO => ['nombre' => 'Jurídico', 'descripcion' => 'Estudio jurídico', 'color' => '#d97706', 'icon' => 'scale'],
-        self::TEMBIU => ['nombre' => 'Tembiu', 'descripcion' => 'Clientes propios', 'color' => '#db2777', 'icon' => 'sparkles'],
+        self::TEMBIU => ['nombre' => 'Tembiu', 'descripcion' => 'Clientes propios', 'color' => '#0284c7', 'icon' => 'utensils'],
     ];
 
     /** Empresas que comparten clientes entre sí. */
@@ -33,11 +35,35 @@ class Empresa
 
     public const GRUPO_TEMBIU = 'tembiu';
 
+    /**
+     * Empresas que puede ver el usuario (por defecto, el logueado): el administrador ve todas;
+     * los demás, solo las que tienen asignadas. Sin usuario (consola, seeders) no hay restricción.
+     *
+     * @return string[]
+     */
+    public static function permitidas(?User $user = null): array
+    {
+        $user ??= auth()->user();
+
+        if (! $user || $user->isAdmin()) {
+            return array_keys(self::LISTA);
+        }
+
+        return $user->empresas();
+    }
+
+    /** La empresa elegida en la sesión, siempre dentro de las que el usuario puede ver. */
     public static function actual(): string
     {
         $slug = request()->hasSession() ? request()->session()->get('empresa') : null;
+        $permitidas = self::permitidas();
 
-        return isset(self::LISTA[$slug]) ? $slug : self::LA_RESERVA;
+        if (in_array($slug, $permitidas, true)) {
+            return $slug;
+        }
+
+        // Sin empresas asignadas el middleware 'empresa.acceso' cierra la sesión antes de llegar acá.
+        return $permitidas[0] ?? self::LA_RESERVA;
     }
 
     public static function cambiar(string $slug): void

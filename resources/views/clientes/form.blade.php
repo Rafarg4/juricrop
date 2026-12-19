@@ -68,7 +68,10 @@
             </div>
         </div>
 
-        @php $grupoEmpresas = \App\Support\Empresa::delGrupo(); @endphp
+        @php
+            $grupoEmpresas = \App\Support\Empresa::delGrupo();
+            $empresasUsuario = \App\Support\Empresa::permitidas();
+        @endphp
         <div class="form-section">
             <h3 class="form-section-title"><span class="icon-chip sm amber"><x-icon name="layers" :size="16" /></span> Empresa</h3>
             @if (count($grupoEmpresas) > 1)
@@ -76,11 +79,16 @@
                 <p class="form-hint">Marcá en qué empresas es cliente. La Reserva, Los Olivos y Jurídico comparten la cartera de clientes.</p>
                 <div class="emp-opciones">
                     @foreach ($grupoEmpresas as $slug)
-                        @php $e = \App\Support\Empresa::datos($slug); @endphp
-                        <label class="emp-opcion" style="--c: {{ $e['color'] }}">
-                            <input type="checkbox" name="empresas[]" value="{{ $slug }}" @checked(in_array($slug, old('empresas', $empresasCliente), true))>
+                        @php
+                            $e = \App\Support\Empresa::datos($slug);
+                            $sinAcceso = ! in_array($slug, $empresasUsuario, true);
+                        @endphp
+                        <label @class(['emp-opcion', 'sin-acceso' => $sinAcceso]) style="--c: {{ $e['color'] }}" @if ($sinAcceso) title="No tenés acceso a {{ $e['nombre'] }}" @endif>
+                            {{-- Sin acceso: se muestra pero no se envía (el servidor conserva lo que tenía). --}}
+                            <input type="checkbox" @unless ($sinAcceso) name="empresas[]" @endunless value="{{ $slug }}"
+                                @checked(in_array($slug, $sinAcceso ? $empresasCliente : old('empresas', $empresasCliente), true)) @disabled($sinAcceso)>
                             <span class="emp-check"><x-icon name="check" :size="13" /></span>
-                            <span class="emp-texto"><strong>{{ $e['nombre'] }}</strong><small>{{ $e['descripcion'] }}</small></span>
+                            <span class="emp-texto"><strong>{{ $e['nombre'] }}</strong><small>{{ $sinAcceso ? 'Sin acceso' : $e['descripcion'] }}</small></span>
                         </label>
                     @endforeach
                 </div>

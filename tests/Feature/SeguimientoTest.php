@@ -55,7 +55,8 @@ class SeguimientoTest extends TestCase
     public function test_solo_el_autor_o_un_admin_puede_eliminar(): void
     {
         $dev = User::create(['name' => 'Dev', 'email' => 'dev@x.com', 'password' => 'secreto123', 'active' => true,
-            'role_id' => Role::where('slug', Role::DEVELOPER)->value('id')]);
+            'role_id' => Role::firstOrCreate(['slug' => 'operador'], ['name' => 'Operador'])->id]);
+        $dev->sincronizarEmpresas([\App\Support\Empresa::LA_RESERVA]);
         $delAdmin = $this->venta->seguimientos()->create(['fecha' => '2026-03-01', 'descripcion' => 'Nota admin', 'user_id' => User::first()->id]);
 
         $this->actingAs($dev)->delete(route('seguimientos.destroy', $delAdmin))->assertForbidden();

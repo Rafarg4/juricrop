@@ -15,7 +15,8 @@ class EnsureUserHasRole
     {
         $user = $request->user();
 
-        if (! $user || ! $user->hasRole(...$roles)) {
+        // El desarrollador pasa cualquier restricción por rol.
+        if (! $user || (! $user->isDeveloper() && ! $user->hasRole(...$roles))) {
             abort(403, 'No tienes permiso para acceder a esta sección.');
         }
 

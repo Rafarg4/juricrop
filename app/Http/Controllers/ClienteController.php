@@ -165,12 +165,15 @@ class ClienteController extends Controller
     private function validated(Request $request, ?Cliente $cliente = null): array
     {
         $grupo = Empresa::grupo();
-        $permitidas = Empresa::delGrupo();
+        $delGrupo = Empresa::delGrupo();
+        // El usuario solo marca/desmarca las empresas a las que tiene acceso; las demás del cliente se conservan.
+        $editables = array_values(array_intersect($delGrupo, Empresa::permitidas()));
+        $fijas = $cliente ? array_values(array_diff($cliente->empresas(), $editables)) : [];
 
         $request->merge([
             'documento' => trim((string) $request->input('documento')),
             // Tembiu (o un grupo de una sola empresa) no elige: el cliente es de esa empresa.
-            'empresas' => count($permitidas) === 1 ? $permitidas : ($request->has('_empresas') ? $request->input('empresas', []) : [Empresa::actual()]),
+            'empresas' => count($delGrupo) === 1 ? $delGrupo : ($request->has('_empresas') ? $request->input('empresas', []) : [Empresa::actual()]),
         ]);
 
         $data = $request->validate([
@@ -179,8 +182,9 @@ class ClienteController extends Controller
             'apellido' => ['required', 'string', 'max:100'],
             'telefono' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
             'direccion' => ['nullable', 'string', 'max:255'],
-            'empresas' => ['required', 'array', 'min:1'],
-            'empresas.*' => [Rule::in($permitidas)],
+            // Puede quedar vacío si el cliente sigue en alguna empresa que este usuario no ve.
+            'empresas' => [$fijas === [] ? 'required' : 'nullable', 'array', $fijas === [] ? 'min:1' : 'min:0'],
+            'empresas.*' => [Rule::in($editables)],
         ], [
             'documento.unique' => 'Ya existe un cliente con ese documento.',
             'telefono.regex' => 'El teléfono solo puede contener números, espacios y los signos + - ( ).',
@@ -195,7 +199,7 @@ class ClienteController extends Controller
             'direccion' => 'dirección',
         ]);
 
-        $empresas = $data['empresas'];
+        $empresas = array_merge($data['empresas'] ?? [], $fijas);
         unset($data['empresas']);
 
         return [$data, array_values(array_unique($empresas))];

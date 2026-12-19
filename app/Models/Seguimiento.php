@@ -26,9 +26,9 @@ class Seguimiento extends Model
         return $this->belongsTo(User::class);
     }
 
-    /** Lo puede borrar quien lo cargó o un administrador. */
+    /** Lo puede borrar quien lo cargó o un administrador (nunca el rol de solo carga). */
     public function puedeEliminar(?User $user): bool
     {
-        return $user !== null && ($user->isAdmin() || $user->id === $this->user_id);
+        return $user !== null && $user->puedeEditar() && ($user->isAdmin() || $user->id === $this->user_id);
     }
 }

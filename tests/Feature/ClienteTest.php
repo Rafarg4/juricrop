@@ -62,7 +62,7 @@ class ClienteTest extends TestCase
 
     public function test_desarrollador_tambien_gestiona_clientes(): void
     {
-        $dev = User::factory()->create(['role_id' => Role::where('slug', Role::DEVELOPER)->value('id')]);
+        $dev = User::factory()->conEmpresas()->create(['role_id' => Role::where('slug', Role::DEVELOPER)->value('id')]);
 
         $this->actingAs($dev)->get('/panel/clientes')->assertOk();
         $this->post('/panel/clientes', $this->datos)->assertRedirect('/panel/clientes');

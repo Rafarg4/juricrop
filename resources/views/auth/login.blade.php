@@ -20,13 +20,17 @@
         </div>
 
         <div>
-            <h2>Gestiona tu equipo desde un solo lugar.</h2>
-            <p>Administra usuarios, asigna roles y controla quién accede a cada sección del panel.</p>
-            <div class="auth-features">
-                <div><span class="icon-chip"><x-icon name="users" /></span> Alta y gestión de usuarios</div>
-                <div><span class="icon-chip"><x-icon name="shield" /></span> Roles de Administrador y Desarrollador</div>
-                <div><span class="icon-chip"><x-icon name="lock" /></span> Acceso seguro por roles</div>
+            <h2>Todas tus empresas, un solo acceso.</h2>
+            <p>Clientes, ventas, cobranzas y reportes de cada empresa del grupo, en un mismo panel.</p>
+            <div class="auth-empresas">
+                @foreach (\App\Support\Empresa::LISTA as $e)
+                    <div class="auth-empresa" style="--c: {{ $e['color'] }}">
+                        <span class="emp-ico"><x-icon :name="$e['icon']" :size="18" /></span>
+                        <span><strong>{{ $e['nombre'] }}</strong><small>{{ $e['descripcion'] }}</small></span>
+                    </div>
+                @endforeach
             </div>
+            <p class="auth-nota"><x-icon name="lock" :size="15" /> Cada usuario ve solo las empresas que tiene asignadas.</p>
         </div>
 
         <div class="foot">© {{ date('Y') }} {{ $siteName }}</div>
@@ -38,9 +42,14 @@
                 <div class="brand-logo">{{ mb_strtoupper(mb_substr($siteName, 0, 1)) }}</div>
                 {{ $siteName }}
             </div>
+            <div class="auth-mobile-empresas">
+                @foreach (\App\Support\Empresa::LISTA as $e)
+                    <span class="emp-ico" style="--c: {{ $e['color'] }}" title="{{ $e['nombre'] }}"><x-icon :name="$e['icon']" :size="15" /></span>
+                @endforeach
+            </div>
 
-            <h1>Bienvenido de nuevo</h1>
-            <p class="lead">Ingresa tus credenciales para acceder al panel.</p>
+            <h1>Bienvenido</h1>
+            <p class="lead">Ingresá con tu usuario. Después elegís con qué empresa trabajar.</p>
 
             @if ($errors->any())
                 <div class="alert alert-error">
@@ -60,9 +69,12 @@
                 </div>
                 <div class="field">
                     <label for="password">Contraseña</label>
-                    <div class="input-icon">
+                    <div class="input-icon input-password">
                         <x-icon name="lock" />
                         <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+                        <button type="button" class="ver-password" aria-label="Mostrar contraseña" title="Mostrar contraseña" data-ver-password>
+                            <x-icon name="eye" :size="16" class="icon ojo" /><x-icon name="eye-off" :size="16" class="icon ojo-tachado" />
+                        </button>
                     </div>
                 </div>
                 <div class="row-between">
@@ -75,5 +87,17 @@
         </div>
     </main>
 </div>
+<script>
+    // Mostrar / ocultar la contraseña.
+    document.querySelector('[data-ver-password]')?.addEventListener('click', function () {
+        const input = document.getElementById('password');
+        const mostrar = input.type === 'password';
+        input.type = mostrar ? 'text' : 'password';
+        this.classList.toggle('visible', mostrar);
+        this.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        this.title = this.getAttribute('aria-label');
+        input.focus();
+    });
+</script>
 </body>
 </html>

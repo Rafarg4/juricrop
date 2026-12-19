@@ -75,12 +75,14 @@
                                 @if ($empresa === \App\Support\Empresa::LA_RESERVA)
                                     <a href="{{ route('reportes.cliente', $c) }}" class="btn-icon" title="Estado de cuenta" aria-label="Estado de cuenta"><x-icon name="file-text" :size="16" /></a>
                                 @endif
+                                @if (auth()->user()->puedeEditar())
                                 <a href="{{ route('clientes.edit', $c) }}" class="btn-icon" title="Editar" aria-label="Editar"><x-icon name="pencil" :size="16" /></a>
                                 <form method="POST" action="{{ route('clientes.destroy', $c) }}" data-confirm="{{ count($c->empresas()) > 1 ? '¿Quitar a '.$c->nombre_completo.' de '.\App\Support\Empresa::nombre().'? Seguirá registrado en las demás empresas.' : '¿Eliminar al cliente '.$c->nombre_completo.'?' }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn-icon danger" title="{{ count($c->empresas()) > 1 ? 'Quitar de esta empresa' : 'Eliminar' }}" aria-label="Eliminar"><x-icon name="trash" :size="16" /></button>
                                 </form>
+                                @endif
                             </td>
                         </tr>
                     @endforeach

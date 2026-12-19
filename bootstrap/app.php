@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
             'empresa' => \App\Http\Middleware\EnsureEmpresa::class,
+            'empresa.acceso' => \App\Http\Middleware\EnsureTieneEmpresa::class,
+            'editar' => \App\Http\Middleware\EnsurePuedeEditar::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));

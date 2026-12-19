@@ -34,6 +34,16 @@ class UserFactory extends Factory
     }
 
     /**
+     * Asigna empresas al usuario (por defecto, todas).
+     *
+     * @param  string[]|null  $empresas
+     */
+    public function conEmpresas(?array $empresas = null): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->sincronizarEmpresas($empresas ?? array_keys(\App\Support\Empresa::LISTA)));
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

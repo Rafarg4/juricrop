@@ -5,8 +5,13 @@
 @php
     $perms = [
         'Acceder al panel' => fn ($r) => true,
-        'Gestionar usuarios' => fn ($r) => $r->slug === \App\Models\Role::ADMIN,
-        'Gestionar roles' => fn ($r) => $r->slug === \App\Models\Role::ADMIN,
+        'Cargar clientes, ventas y pagos' => fn ($r) => true,
+        'Editar y eliminar registros' => fn ($r) => $r->slug !== \App\Models\Role::CARGA,
+        'Anular pagos y condonar mora' => fn ($r) => $r->veTodasLasEmpresas(),
+        'Ver todas las empresas' => fn ($r) => $r->veTodasLasEmpresas(),
+        'Gestionar usuarios' => fn ($r) => $r->veTodasLasEmpresas(),
+        'Gestionar roles' => fn ($r) => $r->veTodasLasEmpresas(),
+        'Configuración del sistema (migraciones)' => fn ($r) => $r->slug === \App\Models\Role::DEVELOPER,
     ];
 @endphp
 

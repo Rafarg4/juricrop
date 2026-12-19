@@ -59,7 +59,7 @@
                         <input type="hidden" name="role_id" value="{{ $user->role_id }}">
                         <div class="help">No puedes cambiar tu propio rol.</div>
                     @else
-                        <div class="help"><b>Administrador:</b> gestiona usuarios y roles. <b>Desarrollador:</b> accede al panel sin gestión de usuarios.</div>
+                        <div class="help"><b>Administrador:</b> acceso total, gestiona usuarios y roles.@if (auth()->user()->isDeveloper()) <b>Desarrollador:</b> todo lo del administrador más la configuración del sistema.@endif <b>Carga de datos:</b> solo agrega clientes, ventas, pagos y seguimientos; no edita ni elimina.</div>
                     @endif
                 </div>
                 <div class="field">
@@ -73,6 +73,30 @@
                     <div class="help">Los usuarios inactivos no pueden ingresar al panel.</div>
                 </div>
             </div>
+        </div>
+
+        @php
+            // Roles que ven todas las empresas (administrador y desarrollador).
+            $rolesTodas = $roles->filter->veTodasLasEmpresas()->pluck('id')->map(fn ($id) => (string) $id)->values();
+            $empresasMarcadas = old('empresas', $empresasUsuario);
+        @endphp
+        <div class="form-section" data-empresas-usuario data-roles-todas="{{ $rolesTodas->implode(',') }}">
+            <h3 class="form-section-title"><span class="icon-chip sm sky"><x-icon name="layers" :size="16" /></span> Empresas</h3>
+            <p class="form-hint">Marcá a qué empresas tiene acceso. Solo va a ver esas empresas en el selector, con sus clientes, ventas y reportes.</p>
+            <div class="alert alert-info emp-admin-aviso" @unless ($rolesTodas->contains((string) old('role_id', $user->role_id))) hidden @endunless>
+                <x-icon name="shield" />
+                <div>Los <strong>administradores</strong> y <strong>desarrolladores</strong> ven todas las empresas, sin importar lo que se marque acá.</div>
+            </div>
+            <div class="emp-opciones">
+                @foreach (\App\Support\Empresa::LISTA as $slug => $e)
+                    <label class="emp-opcion" style="--c: {{ $e['color'] }}">
+                        <input type="checkbox" name="empresas[]" value="{{ $slug }}" @checked(in_array($slug, $empresasMarcadas, true))>
+                        <span class="emp-check"><x-icon name="check" :size="13" /></span>
+                        <span class="emp-texto"><strong>{{ $e['nombre'] }}</strong><small>{{ $e['descripcion'] }}</small></span>
+                    </label>
+                @endforeach
+            </div>
+            @error('empresas')<div class="error"><x-icon name="alert-circle" :size="14" /> {{ $message }}</div>@enderror
         </div>
 
         <div class="form-section">
@@ -99,4 +123,17 @@
             <button type="submit" class="btn btn-primary"><x-icon name="save" :size="16" /> {{ $editing ? 'Guardar cambios' : 'Crear usuario' }}</button>
         </div>
     </form>
+
+    <script>
+        // Avisa que el administrador ve todas las empresas cuando se elige ese rol.
+        (function () {
+            const seccion = document.querySelector('[data-empresas-usuario]');
+            const rol = document.getElementById('role_id');
+            if (!seccion || !rol) return;
+            const aviso = seccion.querySelector('.emp-admin-aviso');
+            const todas = seccion.dataset.rolesTodas.split(',');
+            const actualizar = () => { aviso.hidden = !todas.includes(rol.value); };
+            rol.addEventListener('change', actualizar);
+        })();
+    </script>
 @endsection

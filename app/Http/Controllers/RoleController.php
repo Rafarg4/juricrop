@@ -53,7 +53,7 @@ class RoleController extends Controller
     public function destroy(Role $role): RedirectResponse
     {
         if ($role->isSystem()) {
-            return back()->with('error', 'Los roles Administrador y Desarrollador no se pueden eliminar.');
+            return back()->with('error', 'Los roles del sistema no se pueden eliminar.');
         }
 
         if ($role->users()->exists()) {

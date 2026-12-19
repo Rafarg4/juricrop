@@ -20,7 +20,12 @@ class DatabaseSeeder extends Seeder
 
         Role::updateOrCreate(['slug' => Role::DEVELOPER], [
             'name' => 'Desarrollador',
-            'description' => 'Acceso al panel para tareas técnicas, sin gestión de usuarios ni roles.',
+            'description' => 'Acceso total, como el administrador, más la configuración del sistema (migraciones).',
+        ]);
+
+        Role::updateOrCreate(['slug' => Role::CARGA], [
+            'name' => 'Carga de datos',
+            'description' => 'Solo carga clientes, ventas, pagos y seguimientos nuevos: no edita ni elimina.',
         ]);
 
         User::firstOrCreate(['email' => 'admin@juricorp.com'], [

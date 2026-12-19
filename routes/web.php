@@ -9,6 +9,7 @@ use App\Http\Controllers\PagoController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SeguimientoController;
+use App\Http\Controllers\SistemaController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VentaController;
 use App\Models\Role;
@@ -25,25 +26,27 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::prefix('panel')->group(function () {
+    Route::prefix('panel')->middleware('empresa.acceso')->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
 
         // Empresa seleccionada (La Reserva, Los Olivos, Jurídico, Tembiu).
         Route::post('empresa', [EmpresaController::class, 'cambiar'])->name('empresa.cambiar');
 
         // Clientes: en todas las empresas (Tembiu con su cartera aparte).
-        Route::resource('clientes', ClienteController::class)->except('show');
+        Route::resource('clientes', ClienteController::class)->only(['index', 'create', 'store']);
+        Route::resource('clientes', ClienteController::class)->only(['edit', 'update', 'destroy'])->middleware('editar');
         Route::post('clientes/{cliente}/vincular', [ClienteController::class, 'vincular'])->name('clientes.vincular');
 
         // Módulos de La Reserva.
         Route::middleware('empresa:'.Empresa::LA_RESERVA)->group(function () {
             // Ventas de lotes con su plan de cuotas.
-            Route::resource('ventas', VentaController::class)->parameters(['ventas' => 'venta']);
+            Route::resource('ventas', VentaController::class)->parameters(['ventas' => 'venta'])->only(['index', 'create', 'store', 'show']);
+            Route::resource('ventas', VentaController::class)->parameters(['ventas' => 'venta'])->only(['edit', 'update', 'destroy'])->middleware('editar');
             Route::get('ventas/{venta}/extracto', [VentaController::class, 'extracto'])->name('ventas.extracto');
 
             // Seguimientos de la venta.
             Route::post('ventas/{venta}/seguimientos', [SeguimientoController::class, 'store'])->name('seguimientos.store');
-            Route::delete('seguimientos/{seguimiento}', [SeguimientoController::class, 'destroy'])->name('seguimientos.destroy');
+            Route::delete('seguimientos/{seguimiento}', [SeguimientoController::class, 'destroy'])->name('seguimientos.destroy')->middleware('editar');
 
             // Reportes.
             Route::prefix('reportes')->name('reportes.')->controller(ReporteController::class)->group(function () {
@@ -64,8 +67,19 @@ Route::middleware('auth')->group(function () {
             Route::post('pagos/{pago}/anular', [PagoController::class, 'anular'])->name('pagos.anular');
         });
 
-        // Solo administradores gestionan usuarios y roles.
+        // Configuraciones del sistema: solo desarrollador.
+        Route::middleware('role:'.Role::DEVELOPER)->prefix('configuracion/sistema')->name('sistema.')->group(function () {
+            Route::get('/', [SistemaController::class, 'index'])->name('index');
+            Route::get('migraciones', [SistemaController::class, 'migraciones'])->name('migraciones');
+            Route::post('migraciones/sql', [SistemaController::class, 'sql'])->name('migraciones.sql');
+            Route::post('migraciones', [SistemaController::class, 'migrar'])->name('migraciones.migrar');
+        });
+
+        // Solo administradores (y desarrolladores) gestionan usuarios y roles.
         Route::middleware('role:'.Role::ADMIN)->group(function () {
+            // Primer desarrollador del sistema: solo mientras no exista ninguno.
+            Route::post('usuarios/hacerme-desarrollador', [UserController::class, 'hacermeDesarrollador'])->name('users.hacerme-desarrollador');
+
             Route::resource('usuarios', UserController::class)
                 ->except('show')
                 ->parameters(['usuarios' => 'user'])

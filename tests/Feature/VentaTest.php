@@ -84,6 +84,28 @@ class VentaTest extends TestCase
         $this->get('/panel/ventas?q=lukas')->assertOk()->assertSee('Lote 22 · Mz 9');
     }
 
+    public function test_listado_muestra_porcentaje_pagado_y_lo_que_falta(): void
+    {
+        $this->post('/panel/ventas', $this->datos());
+        $venta = Venta::first();
+        // Pagadas las dos primeras cuotas de 570: cobrado 2.000 + 1.140 = 3.140 de 36.200 (8%).
+        $venta->cuotas()->whereIn('numero', [1, 2])->update(['monto_pagado' => 570, 'estado' => Cuota::PAGADA]);
+
+        $this->get('/panel/ventas')->assertOk()
+            ->assertSee('Falta pagar')
+            ->assertSee('8%')
+            ->assertSee('92% restante')
+            ->assertSee($venta->dinero(33060))
+            ->assertSee('2 de 60 cuotas');
+
+        // Ficha: la tarjeta de porcentaje reemplaza a "Próximo vencimiento"
+        $this->get("/panel/ventas/{$venta->id}")->assertOk()
+            ->assertSee('8% <span class="stat-avance-falta">pagado</span>', false)
+            ->assertSee('falta 92%')
+            ->assertSee('2 de 60 cuotas')
+            ->assertDontSee('Próximo vencimiento');
+    }
+
     public function test_validaciones(): void
     {
         $this->post('/panel/ventas', $this->datos(['entrega_inicial' => 36200]))->assertSessionHasErrors('entrega_inicial');

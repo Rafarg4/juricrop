@@ -117,7 +117,7 @@ class PagoTest extends TestCase
 
         $this->post("/panel/pagos/{$pago->id}/anular", [])->assertSessionHasErrors('motivo');
 
-        $dev = User::factory()->create(['role_id' => Role::where('slug', Role::DEVELOPER)->value('id')]);
+        $dev = User::factory()->conEmpresas()->create(['role_id' => Role::firstOrCreate(['slug' => 'operador'], ['name' => 'Operador'])->id]);
         $this->actingAs($dev)->post("/panel/pagos/{$pago->id}/anular", ['motivo' => 'x'])->assertForbidden();
         $this->assertNull($pago->fresh()->anulado_at);
     }

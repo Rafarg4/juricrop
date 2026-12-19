@@ -3,6 +3,9 @@
 @php
     $saldo = max($venta->totalEnCuotas() - $pagado, 0);
     $porcentaje = $cuotas->count() ? round($pagadas / $cuotas->count() * 100) : 0;
+    // Avance en dinero: entrega + cuotas pagadas sobre el total a pagar (entrega + cuotas con interés).
+    $totalAPagar = (float) $venta->entrega_inicial + $venta->totalEnCuotas();
+    $pctCobrado = $totalAPagar > 0 ? min(100, (int) floor(((float) $venta->entrega_inicial + $pagado) / $totalAPagar * 100)) : 0;
 @endphp
 
 @section('title', 'Ficha de venta')
@@ -21,11 +24,13 @@
         </div>
         <div class="actions no-print">
             <a href="{{ route('ventas.extracto', $venta) }}" target="_blank" class="btn"><x-icon name="printer" :size="16" /> Extracto</a>
-            <a href="{{ route('ventas.edit', $venta) }}" class="btn"><x-icon name="pencil" :size="16" /> Editar</a>
+            @if (auth()->user()->puedeEditar())
+                <a href="{{ route('ventas.edit', $venta) }}" class="btn"><x-icon name="pencil" :size="16" /> Editar</a>
+            @endif
             @if ($proxima)
                 <a href="{{ route('pagos.create', $venta) }}" class="btn btn-primary"><x-icon name="dollar" :size="16" /> Registrar pago</a>
             @endif
-            @if ($pagos->isEmpty())
+            @if ($pagos->isEmpty() && auth()->user()->puedeEditar())
                 <form method="POST" action="{{ route('ventas.destroy', $venta) }}" data-confirm="¿Eliminar esta venta y todas sus cuotas?">
                     @csrf @method('DELETE')
                     <button type="submit" class="btn btn-danger-soft"><x-icon name="trash" :size="16" /> Eliminar</button>
@@ -55,16 +60,16 @@
             <span class="icon-chip amber"><x-icon name="clock" /></span>
             <div><div class="stat-value">{{ $venta->dinero($saldo) }}</div><div class="stat-label">Saldo pendiente</div>@if ($moraTotal > 0)<div class="mora-note">+ mora {{ $venta->dinero($moraTotal) }}</div>@endif</div>
         </div>
-        <div class="card stat-card">
-            <span @class(['icon-chip', 'rose' => $vencidas->isNotEmpty(), 'sky' => $vencidas->isEmpty()])><x-icon name="calendar" /></span>
+        <div class="card stat-card stat-avance">
+            <span @class(['icon-chip', 'green' => $saldo <= 0])><x-icon name="check-circle" /></span>
             <div>
-                <div class="stat-value">{{ $proxima ? $proxima->fecha_vencimiento->format('d/m/Y') : '—' }}</div>
+                <div class="stat-value">{{ $pctCobrado }}% <span class="stat-avance-falta">pagado</span></div>
+                <div class="progress progress-lg"><div style="width: {{ $pctCobrado }}%"></div></div>
                 <div class="stat-label">
                     @if ($vencidas->isNotEmpty())
-                        <span style="color:var(--danger);font-weight:600">{{ $vencidas->count() }} {{ $vencidas->count() === 1 ? 'cuota vencida' : 'cuotas vencidas' }}</span>
-                    @else
-                        Próximo vencimiento
+                        <span style="color:var(--danger);font-weight:600">{{ $vencidas->count() }} {{ $vencidas->count() === 1 ? 'cuota vencida' : 'cuotas vencidas' }}</span> ·
                     @endif
+                    {{ $saldo > 0 ? 'falta '.(100 - $pctCobrado).'%' : 'pagado completo' }} · {{ $pagadas }} de {{ $cuotas->count() }} cuotas
                 </div>
             </div>
         </div>

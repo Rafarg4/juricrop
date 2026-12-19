@@ -27,6 +27,8 @@
             </div>
         </div>
 
+        @php $empresasUsuario = \App\Support\Empresa::permitidas(); @endphp
+        @if (count($empresasUsuario) > 1)
         <details class="emp-switch" style="--c: {{ $empresaActual['color'] }}">
             <summary title="Cambiar de empresa">
                 <span class="emp-ico"><x-icon :name="$empresaActual['icon']" :size="16" /></span>
@@ -35,7 +37,8 @@
             </summary>
             <form method="POST" action="{{ route('empresa.cambiar') }}" class="emp-menu">
                 @csrf
-                @foreach (\App\Support\Empresa::LISTA as $slug => $e)
+                @foreach ($empresasUsuario as $slug)
+                    @php $e = \App\Support\Empresa::LISTA[$slug]; @endphp
                     <button type="submit" name="empresa" value="{{ $slug }}" style="--c: {{ $e['color'] }}" @class(['activa' => $slug === $empresaActual['slug']])>
                         <span class="emp-ico"><x-icon :name="$e['icon']" :size="14" /></span>
                         <span class="emp-texto"><strong>{{ $e['nombre'] }}</strong><small>{{ $e['descripcion'] }}</small></span>
@@ -44,6 +47,15 @@
                 @endforeach
             </form>
         </details>
+        @else
+        {{-- Con una sola empresa asignada no hay nada que elegir. --}}
+        <div class="emp-switch emp-unica" style="--c: {{ $empresaActual['color'] }}">
+            <div class="emp-fija">
+                <span class="emp-ico"><x-icon :name="$empresaActual['icon']" :size="16" /></span>
+                <span class="emp-actual"><small>Empresa</small><strong>{{ $empresaActual['nombre'] }}</strong></span>
+            </div>
+        </div>
+        @endif
 
         <nav class="sidebar-nav">
             <a href="{{ route('dashboard') }}" @class(['nav-link', 'active' => request()->routeIs('dashboard')])>
@@ -79,6 +91,13 @@
                     <x-icon name="sliders" /> Parámetros de mora
                 </a>
                 @endif
+            @endif
+
+            @if ($authUser->isDeveloper())
+                <div class="nav-title">Sistema</div>
+                <a href="{{ route('sistema.index') }}" @class(['nav-link', 'active' => request()->routeIs('sistema.*')])>
+                    <x-icon name="sliders" /> Configuraciones
+                </a>
             @endif
         </nav>
 

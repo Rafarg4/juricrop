@@ -11,7 +11,11 @@ class EmpresaController extends Controller
 {
     public function cambiar(Request $request): RedirectResponse
     {
-        $data = $request->validate(['empresa' => ['required', Rule::in(array_keys(Empresa::LISTA))]]);
+        // Solo puede pasar a una de las empresas que tiene asignadas (el administrador, a cualquiera).
+        $data = $request->validate(
+            ['empresa' => ['required', Rule::in(Empresa::permitidas())]],
+            ['empresa.in' => 'No tenés acceso a esa empresa.'],
+        );
 
         Empresa::cambiar($data['empresa']);
 

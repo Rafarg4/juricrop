@@ -20,13 +20,13 @@ class PanelTest extends TestCase
 
     private function developer(): User
     {
-        return User::factory()->create(['role_id' => Role::where('slug', Role::DEVELOPER)->value('id')]);
+        return User::factory()->conEmpresas()->create(['role_id' => Role::where('slug', Role::DEVELOPER)->value('id')]);
     }
 
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get('/panel')->assertRedirect('/login');
-        $this->get('/login')->assertOk()->assertSee('Bienvenido de nuevo');
+        $this->get('/login')->assertOk()->assertSee('Todas tus empresas, un solo acceso.')->assertSee('Tembiu');
     }
 
     public function test_admin_can_log_in_and_out(): void
@@ -49,7 +49,8 @@ class PanelTest extends TestCase
     public function test_admin_manages_users(): void
     {
         $admin = $this->admin();
-        $devRole = Role::where('slug', Role::DEVELOPER)->first();
+        // El administrador gestiona usuarios de otros roles (el de desarrollador queda reservado).
+        $devRole = Role::where('slug', Role::CARGA)->first();
 
         $this->actingAs($admin)->get('/panel/usuarios')->assertOk()->assertSee($admin->email);
         $this->get('/panel/usuarios/create')->assertOk()->assertSee('Crear usuario');
@@ -58,15 +59,17 @@ class PanelTest extends TestCase
         $this->post('/panel/usuarios', [
             'name' => 'Dev Uno', 'email' => 'dev@juricorp.com', 'password' => 'password1',
             'password_confirmation' => 'password1', 'role_id' => $devRole->id, 'active' => '1',
+            'empresas' => ['la-reserva'],
         ])->assertRedirect('/panel/usuarios');
 
         $dev = User::where('email', 'dev@juricorp.com')->firstOrFail();
-        $this->assertTrue($dev->hasRole(Role::DEVELOPER));
+        $this->assertTrue($dev->hasRole(Role::CARGA));
         $this->get("/panel/usuarios/{$dev->id}/edit")->assertOk();
 
         $this->put("/panel/usuarios/{$dev->id}", [
             'name' => 'Dev Editado', 'email' => 'dev@juricorp.com', 'password' => '',
             'password_confirmation' => '', 'role_id' => $devRole->id, 'active' => '0',
+            'empresas' => ['la-reserva'],
         ])->assertRedirect('/panel/usuarios');
         $this->assertFalse($dev->fresh()->active);
         $this->assertSame('Dev Editado', $dev->fresh()->name);
@@ -109,10 +112,75 @@ class PanelTest extends TestCase
         $this->assertModelExists($adminRole);
     }
 
-    public function test_developer_sees_dashboard_but_not_admin_modules(): void
+    public function test_developer_can_do_everything_an_admin_can(): void
     {
-        $this->actingAs($this->developer())->get('/panel')->assertOk()->assertDontSee('/panel/usuarios');
-        $this->get('/panel/usuarios')->assertForbidden();
-        $this->get('/panel/roles')->assertForbidden();
+        $dev = $this->developer();
+        $this->assertTrue($dev->isAdmin());
+        $this->assertTrue($dev->isDeveloper());
+
+        $this->actingAs($dev)->get('/panel')->assertOk()->assertSee('/panel/usuarios')->assertSee('Configuraciones');
+        $this->get('/panel/usuarios')->assertOk();
+        $this->get('/panel/roles')->assertOk();
+        $this->get('/panel/configuracion/mora')->assertOk();
+        $this->get('/panel/configuracion/sistema/migraciones')->assertOk();
+    }
+
+    public function test_admin_cannot_touch_developers(): void
+    {
+        $admin = $this->admin();
+        $dev = $this->developer();
+        $devRole = Role::where('slug', Role::DEVELOPER)->first();
+
+        $this->actingAs($admin)->get('/panel')->assertOk()->assertDontSee('Configuraciones');
+        $this->get('/panel/configuracion/sistema/migraciones')->assertForbidden();
+
+        // No ve el rol para asignarlo, ni puede asignarlo por POST.
+        $this->get('/panel/usuarios/create')->assertOk()->assertDontSee('value="'.$devRole->id.'"', false);
+        $this->post('/panel/usuarios', [
+            'name' => 'Nuevo', 'email' => 'nuevo@juricorp.com', 'password' => 'password1',
+            'password_confirmation' => 'password1', 'role_id' => $devRole->id, 'active' => '1',
+        ])->assertSessionHasErrors('role_id');
+
+        // Ni editar o eliminar a un desarrollador.
+        $this->get(route('users.edit', $dev))->assertForbidden();
+        $this->put(route('users.update', $dev), ['name' => 'X', 'email' => $dev->email, 'role_id' => $devRole->id])->assertForbidden();
+        $this->delete(route('users.destroy', $dev))->assertForbidden();
+        $this->assertModelExists($dev);
+        $this->get('/panel/usuarios')->assertOk()->assertSee('Protegido');
+    }
+
+    public function test_admin_se_hace_desarrollador_si_no_hay_ninguno(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get('/panel/usuarios')->assertOk()->assertSee('Convertirme en desarrollador');
+        $this->post(route('users.hacerme-desarrollador'))->assertRedirect(route('sistema.migraciones'));
+        $this->assertTrue($admin->fresh()->isDeveloper());
+        $this->get('/panel/configuracion/sistema/migraciones')->assertOk();
+
+        // Con un desarrollador ya existente, otro administrador no puede hacerlo.
+        $otro = User::factory()->create(['role_id' => Role::where('slug', Role::ADMIN)->value('id')]);
+        $this->actingAs($otro)->get('/panel/usuarios')->assertOk()->assertDontSee('Convertirme en desarrollador');
+        $this->post(route('users.hacerme-desarrollador'))->assertSessionHas('error');
+        $this->assertFalse($otro->fresh()->isDeveloper());
+    }
+
+    public function test_solo_un_administrador_puede_hacerse_desarrollador(): void
+    {
+        $carga = User::factory()->conEmpresas()->create(['role_id' => Role::where('slug', Role::CARGA)->value('id')]);
+
+        $this->actingAs($carga)->post(route('users.hacerme-desarrollador'))->assertForbidden();
+        $this->assertFalse($carga->fresh()->isDeveloper());
+    }
+
+    public function test_developer_assigns_developer_role(): void
+    {
+        $devRole = Role::where('slug', Role::DEVELOPER)->first();
+
+        $this->actingAs($this->developer())->post('/panel/usuarios', [
+            'name' => 'Otro dev', 'email' => 'otro@juricorp.com', 'password' => 'password1',
+            'password_confirmation' => 'password1', 'role_id' => $devRole->id, 'active' => '1',
+        ])->assertSessionHasNoErrors();
+        $this->assertTrue(User::where('email', 'otro@juricorp.com')->first()->isDeveloper());
     }
 }
