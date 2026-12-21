@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+    @stack('styles')
 </head>
 <body>
 @php
@@ -16,6 +17,7 @@
     $siteName = config('app.name');
     $empresaActual = \App\Support\Empresa::datos();
     $esReserva = $empresaActual['slug'] === \App\Support\Empresa::LA_RESERVA;
+    $esOlivos = $empresaActual['slug'] === \App\Support\Empresa::LOS_OLIVOS;
 @endphp
 <div class="layout">
     <aside class="sidebar" id="sidebar">
@@ -75,6 +77,11 @@
             </a>
             <a href="{{ route('reportes.index') }}" @class(['nav-link', 'active' => request()->routeIs('reportes.*')])>
                 <x-icon name="chart" /> Reportes
+            </a>
+            @endif
+            @if ($esOlivos)
+            <a href="{{ route('loteamientos.index') }}" @class(['nav-link', 'active' => request()->routeIs('loteamientos.*')])>
+                <x-icon name="map-pin" /> Loteamiento
             </a>
             @endif
 

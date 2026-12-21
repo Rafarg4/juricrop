@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmpresaController;
+use App\Http\Controllers\LoteamientoController;
 use App\Http\Controllers\MoraController;
 use App\Http\Controllers\PagoController;
 use App\Http\Controllers\ReporteController;
@@ -65,6 +66,14 @@ Route::middleware('auth')->group(function () {
             Route::post('ventas/{venta}/pagos', [PagoController::class, 'store'])->name('pagos.store');
             Route::get('pagos/{pago}/recibo', [PagoController::class, 'recibo'])->name('pagos.recibo');
             Route::post('pagos/{pago}/anular', [PagoController::class, 'anular'])->name('pagos.anular');
+        });
+
+        // Módulos de Los Olivos.
+        Route::middleware('empresa:'.Empresa::LOS_OLIVOS)->group(function () {
+            // Loteamiento: lotes / viviendas del barrio.
+            Route::resource('loteamientos', LoteamientoController::class)->only(['index', 'create', 'store', 'show']);
+            Route::resource('loteamientos', LoteamientoController::class)->only(['edit', 'update', 'destroy'])->middleware('editar');
+            Route::patch('loteamientos/{loteamiento}/estado', [LoteamientoController::class, 'estado'])->name('loteamientos.estado')->middleware('editar');
         });
 
         // Configuraciones del sistema: solo desarrollador.

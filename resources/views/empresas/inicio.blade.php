@@ -30,7 +30,11 @@
 
     <div class="alert alert-info">
         <x-icon name="sparkles" />
-        <div>Los módulos propios de <strong>{{ $empresa['nombre'] }}</strong> están en preparación. Por ahora podés gestionar sus clientes.</div>
+        @if ($empresa['slug'] === \App\Support\Empresa::LOS_OLIVOS)
+            <div>Los módulos propios de <strong>{{ $empresa['nombre'] }}</strong>: <a href="{{ route('loteamientos.index') }}"><strong>Loteamiento</strong></a> (lotes y viviendas) y Clientes.</div>
+        @else
+            <div>Los módulos propios de <strong>{{ $empresa['nombre'] }}</strong> están en preparación. Por ahora podés gestionar sus clientes.</div>
+        @endif
     </div>
 
     <div class="card">

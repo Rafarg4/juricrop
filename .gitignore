@@ -23,3 +23,8 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Archivos subidos del Loteamiento (imágenes, galería y videos): se suben al servidor aparte, no van en git
+/public/documentos_inmuebles/
+/public/documentos_inmuebles_detalles/
+/public/videos/
