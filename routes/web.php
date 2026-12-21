@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ArticuloLeyController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DashboardController;
@@ -74,6 +75,14 @@ Route::middleware('auth')->group(function () {
             Route::resource('loteamientos', LoteamientoController::class)->only(['index', 'create', 'store', 'show']);
             Route::resource('loteamientos', LoteamientoController::class)->only(['edit', 'update', 'destroy'])->middleware('editar');
             Route::patch('loteamientos/{loteamiento}/estado', [LoteamientoController::class, 'estado'])->name('loteamientos.estado')->middleware('editar');
+        });
+
+        // Módulos de Jurídico.
+        Route::middleware('empresa:'.Empresa::JURIDICO)->group(function () {
+            // Artículos jurídicos con documento y comentarios del público.
+            Route::resource('articulos', ArticuloLeyController::class)->parameters(['articulos' => 'articulo'])->only(['index', 'create', 'store', 'show']);
+            Route::resource('articulos', ArticuloLeyController::class)->parameters(['articulos' => 'articulo'])->only(['edit', 'update', 'destroy'])->middleware('editar');
+            Route::delete('comentarios/{comentario}', [ArticuloLeyController::class, 'destroyComentario'])->name('comentarios.destroy')->middleware('editar');
         });
 
         // Configuraciones del sistema: solo desarrollador.

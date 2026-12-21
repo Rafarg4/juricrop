@@ -32,6 +32,8 @@
         <x-icon name="sparkles" />
         @if ($empresa['slug'] === \App\Support\Empresa::LOS_OLIVOS)
             <div>Los módulos propios de <strong>{{ $empresa['nombre'] }}</strong>: <a href="{{ route('loteamientos.index') }}"><strong>Loteamiento</strong></a> (lotes y viviendas) y Clientes.</div>
+        @elseif ($empresa['slug'] === \App\Support\Empresa::JURIDICO)
+            <div>Los módulos propios de <strong>{{ $empresa['nombre'] }}</strong>: <a href="{{ route('articulos.index') }}"><strong>Artículos</strong></a> (publicaciones con documento y comentarios) y Clientes.</div>
         @else
             <div>Los módulos propios de <strong>{{ $empresa['nombre'] }}</strong> están en preparación. Por ahora podés gestionar sus clientes.</div>
         @endif

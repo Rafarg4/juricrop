@@ -18,6 +18,7 @@
     $empresaActual = \App\Support\Empresa::datos();
     $esReserva = $empresaActual['slug'] === \App\Support\Empresa::LA_RESERVA;
     $esOlivos = $empresaActual['slug'] === \App\Support\Empresa::LOS_OLIVOS;
+    $esJuridico = $empresaActual['slug'] === \App\Support\Empresa::JURIDICO;
 @endphp
 <div class="layout">
     <aside class="sidebar" id="sidebar">
@@ -82,6 +83,11 @@
             @if ($esOlivos)
             <a href="{{ route('loteamientos.index') }}" @class(['nav-link', 'active' => request()->routeIs('loteamientos.*')])>
                 <x-icon name="map-pin" /> Loteamiento
+            </a>
+            @endif
+            @if ($esJuridico)
+            <a href="{{ route('articulos.index') }}" @class(['nav-link', 'active' => request()->routeIs('articulos.*')])>
+                <x-icon name="file-text" /> Artículos
             </a>
             @endif
 

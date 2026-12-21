@@ -14,6 +14,11 @@ return [
     |
     */
 
+    // Clave que la web pública (Ruvicha / JuriCorp) envía para cargar comentarios por la API.
+    'web_publica' => [
+        'token' => env('WEB_PUBLICA_TOKEN'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

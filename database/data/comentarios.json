@@ -1,0 +1,74 @@
+[
+    {
+        "id": "1",
+        "autor": "Rafael Escobar",
+        "comentario": "Hola, esto es un prueba de comentario",
+        "calificacion": "5",
+        "fecha_creacion": "2025-09-28 20:58:32",
+        "id_articulos_ley": "2"
+    },
+    {
+        "id": "2",
+        "autor": "Rafael Escobar",
+        "comentario": "Hola, esto es un prueba de comentario",
+        "calificacion": "5",
+        "fecha_creacion": "2025-09-28 21:00:51",
+        "id_articulos_ley": "2"
+    },
+    {
+        "id": "3",
+        "autor": "Rodrigo Bogado",
+        "comentario": "Muy interesante el articulo",
+        "calificacion": "3",
+        "fecha_creacion": "2025-09-28 21:01:16",
+        "id_articulos_ley": "2"
+    },
+    {
+        "id": "5",
+        "autor": "Carmen Escobar",
+        "comentario": "Muy bueno",
+        "calificacion": "3",
+        "fecha_creacion": "2025-09-28 21:19:36",
+        "id_articulos_ley": "1"
+    },
+    {
+        "id": "6",
+        "autor": "Nestor Camacho",
+        "comentario": "Esto es una prueba",
+        "calificacion": "1",
+        "fecha_creacion": "2025-09-28 22:21:56",
+        "id_articulos_ley": "3"
+    },
+    {
+        "id": "7",
+        "autor": "Yamila Bogado",
+        "comentario": "Muy buena.",
+        "calificacion": "3",
+        "fecha_creacion": "2025-09-29 11:30:18",
+        "id_articulos_ley": "1"
+    },
+    {
+        "id": "8",
+        "autor": "Ciara",
+        "comentario": "Me gusta",
+        "calificacion": "3",
+        "fecha_creacion": "2025-09-29 19:32:59",
+        "id_articulos_ley": "1"
+    },
+    {
+        "id": "9",
+        "autor": "Prueba",
+        "comentario": "Esto es una prueba de comentario.",
+        "calificacion": "3",
+        "fecha_creacion": "2025-10-01 10:24:00",
+        "id_articulos_ley": "3"
+    },
+    {
+        "id": "10",
+        "autor": "Fredy",
+        "comentario": "Hola, buen articulo",
+        "calificacion": "4",
+        "fecha_creacion": "2025-10-01 14:06:17",
+        "id_articulos_ley": "1"
+    }
+]

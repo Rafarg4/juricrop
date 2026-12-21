@@ -768,3 +768,20 @@ select.estado-select.badge {
 .lote-portada { width: 100%; max-height: 420px; object-fit: cover; border-radius: 12px; display: block; background: #f1f5f9; }
 .lote-mapa { height: 320px; border-radius: 12px; border: 1px solid var(--border); z-index: 0; }
 .lote-descripcion { white-space: pre-line; line-height: 1.6; margin: 0; }
+
+/* Artículos: calificación con estrellas y comentarios */
+.estrellas { display: inline-flex; gap: 1px; color: #f59e0b; font-size: 14px; letter-spacing: 1px; white-space: nowrap; }
+.estrellas .vacia { color: #e2e8f0; }
+.estrellas-lg { font-size: 22px; }
+.rating-resumen { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.rating-num { font-size: 40px; font-weight: 800; line-height: 1; }
+.rating-barras { flex: 1; min-width: 200px; display: grid; gap: 4px; }
+.rating-barra { display: grid; grid-template-columns: 26px 1fr 28px; gap: 8px; align-items: center; font-size: 12px; color: var(--text-2); }
+.rating-barra .pista { height: 8px; border-radius: 99px; background: #f1f5f9; overflow: hidden; }
+.rating-barra .pista span { display: block; height: 100%; background: #f59e0b; border-radius: 99px; }
+.comentario { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.comentario:last-child { border-bottom: 0; }
+.comentario-cuerpo { flex: 1; min-width: 0; }
+.comentario-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.comentario-texto { margin: 6px 0 0; white-space: pre-line; line-height: 1.55; }
+.articulo-descripcion { white-space: pre-line; line-height: 1.7; margin: 0; }
