@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'precio_total', 'entrega_inicial', 'fecha_entrega', 'monto_financiado', 'tasa_interes',
     'mora_tasa', 'mora_dias_gracia', 'mora_tope',
     'cantidad_cuotas', 'monto_cuota', 'total_intereses', 'fecha_primer_vencimiento',
-    'estado', 'observaciones',
+    'estado', 'migrado', 'observaciones',
 ])]
 class Venta extends Model
 {
@@ -35,6 +35,7 @@ class Venta extends Model
             'mora_tope' => 'decimal:2',
             'monto_cuota' => 'decimal:2',
             'total_intereses' => 'decimal:2',
+            'migrado' => 'boolean',
         ];
     }
 
@@ -67,6 +68,12 @@ class Venta extends Model
     public function saldoPendiente(): float
     {
         return round((float) $this->cuotas()->sum(\Illuminate\Support\Facades\DB::raw('monto - monto_pagado')), $this->decimales());
+    }
+
+    /** Quién cargó la venta: "Migrado" si vino de una planilla anterior. */
+    public function cargadaPor(): ?string
+    {
+        return $this->migrado ? 'Migrado' : $this->user?->name;
     }
 
     /** Formatea un monto en la moneda de la venta. */

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable([
-    'venta_id', 'user_id', 'fecha', 'monto', 'mora', 'mora_condonada', 'motivo_condonacion', 'medio', 'banco', 'comprobante', 'observacion',
+    'venta_id', 'user_id', 'fecha', 'monto', 'mora', 'mora_condonada', 'motivo_condonacion', 'medio', 'banco', 'comprobante', 'observacion', 'migrado',
     'anulado_at', 'anulado_por', 'motivo_anulacion',
 ])]
 class Pago extends Model
@@ -31,6 +31,7 @@ class Pago extends Model
             'mora' => 'decimal:2',
             'mora_condonada' => 'decimal:2',
             'anulado_at' => 'datetime',
+            'migrado' => 'boolean',
         ];
     }
 
@@ -68,6 +69,12 @@ class Pago extends Model
     public function total(): float
     {
         return (float) $this->monto + (float) $this->mora;
+    }
+
+    /** Quién registró el pago: "Migrado" si vino de una planilla anterior. */
+    public function registradoPor(): ?string
+    {
+        return $this->migrado ? 'Migrado' : $this->user?->name;
     }
 
     public function numeroRecibo(): string

@@ -162,7 +162,7 @@
 
     <hr class="sep">
     <div class="center small">
-        Atendido por: {{ $pago->user?->name ?? '—' }}<br>
+        Atendido por: {{ $pago->registradoPor() ?? '—' }}<br>
         Emitido: {{ $pago->created_at->format('d/m/Y') }}
         @unless ($pago->anulado())<div class="gracias">¡Gracias por su pago!</div>@endunless
     </div>

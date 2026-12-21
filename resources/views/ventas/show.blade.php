@@ -100,7 +100,7 @@
     <div class="card tab-panel" data-panel="datos" id="tab-datos">
         <div class="card-head">
             <span class="icon-chip sm"><x-icon name="file-text" :size="16" /></span>
-            <div><h2>Datos de la venta</h2><p>Cargada el {{ $venta->created_at->format('d/m/Y') }}{{ $venta->user ? ' por '.$venta->user->name : '' }}</p></div>
+            <div><h2>Datos de la venta</h2><p>Cargada el {{ $venta->created_at->format('d/m/Y') }}{{ $venta->cargadaPor() ? ' por '.$venta->cargadaPor() : '' }}</p></div>
             <div class="right">@include('ventas._situacion', ['situacion' => $venta->situacion()])</div>
         </div>
         <div class="card-body">
@@ -159,7 +159,7 @@
                             </td>
                             <td class="hide-sm">{{ $p->medioNombre() }}{{ $p->banco ? ' · '.$p->banco : '' }}</td>
                             <td class="hide-sm">{{ $p->comprobante ?: '—' }}</td>
-                            <td class="hide-sm text-2">{{ $p->user?->name ?? '—' }}</td>
+                            <td class="hide-sm text-2">{{ $p->registradoPor() ?? '—' }}</td>
                             <td class="actions no-print">
                                 <a href="{{ route('pagos.recibo', $p) }}" class="btn-icon" title="Recibo" aria-label="Recibo"><x-icon name="printer" :size="16" /></a>
                                 @if (! $p->anulado() && auth()->user()->isAdmin())
