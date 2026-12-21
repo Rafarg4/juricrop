@@ -11,7 +11,11 @@
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
 </head>
 <body>
-@php $siteName = config('app.name'); @endphp
+@php
+    $siteName = config('app.name');
+    // Otros sistemas del grupo (se abren en otra pestaña).
+    $otrosSistemas = \App\Support\Empresa::OTROS_SISTEMAS;
+@endphp
 <div class="auth">
     <aside class="auth-aside">
         <div class="brand">
@@ -28,6 +32,13 @@
                         <span class="emp-ico"><x-icon :name="$e['icon']" :size="18" /></span>
                         <span><strong>{{ $e['nombre'] }}</strong><small>{{ $e['descripcion'] }}</small></span>
                     </div>
+                @endforeach
+                @foreach ($otrosSistemas as $o)
+                    <a href="{{ $o['url'] }}" target="_blank" rel="noopener" class="auth-empresa auth-externo" style="--c: {{ $o['color'] }}" title="Abrir {{ $o['nombre'] }} en otra pestaña">
+                        <span class="emp-ico"><x-icon :name="$o['icon']" :size="18" /></span>
+                        <span><strong>{{ $o['nombre'] }}</strong><small>{{ $o['descripcion'] }}</small></span>
+                        <x-icon name="external-link" :size="14" class="icon auth-externo-ico" />
+                    </a>
                 @endforeach
             </div>
             <p class="auth-nota"><x-icon name="lock" :size="15" /> Cada usuario ve solo las empresas que tiene asignadas.</p>
@@ -84,6 +95,18 @@
                     Ingresar <x-icon name="chevron-right" :size="16" />
                 </button>
             </form>
+
+            {{-- En el celular el panel lateral no se ve: los otros sistemas van acá abajo. --}}
+            <div class="auth-mobile-otros">
+                <small>Otros sistemas</small>
+                @foreach ($otrosSistemas as $o)
+                    <a href="{{ $o['url'] }}" target="_blank" rel="noopener" style="--c: {{ $o['color'] }}">
+                        <span class="emp-ico"><x-icon :name="$o['icon']" :size="15" /></span>
+                        <span>{{ $o['nombre'] }}</span>
+                        <x-icon name="external-link" :size="14" />
+                    </a>
+                @endforeach
+            </div>
         </div>
     </main>
 </div>

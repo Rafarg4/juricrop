@@ -40,7 +40,7 @@
                 @endif
             </div>
             <div class="card-body">
-                <p class="articulo-descripcion">{{ trim($articulo->descripcion) }}</p>
+                <p class="articulo-descripcion" data-ver-mas="320">{{ trim($articulo->descripcion) }}</p>
                 @if (! $articulo->documento)
                     <p class="muted" style="margin:14px 0 0;font-size:13px">Este artículo no tiene documento adjunto.</p>
                 @endif
@@ -87,7 +87,7 @@
                             @include('articulos._estrellas', ['valor' => $c->calificacion])
                             <span class="text-2">{{ $c->fecha_creacion?->format('d/m/Y H:i') }}</span>
                         </div>
-                        <p class="comentario-texto">{{ $c->comentario }}</p>
+                        <p class="comentario-texto" data-ver-mas="110">{{ $c->comentario }}</p>
                     </div>
                     @if (auth()->user()->puedeEditar())
                         <form method="POST" action="{{ route('comentarios.destroy', $c) }}" data-confirm="¿Eliminar el comentario de {{ $c->autor }}?">
@@ -106,3 +106,24 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    // "Ver más": recorta los textos largos (altura máxima en data-ver-mas, en px) y agrega el botón para expandir.
+    document.querySelectorAll('[data-ver-mas]').forEach((el) => {
+        const max = Number(el.dataset.verMas);
+        if (el.scrollHeight <= max + 40) return; // corto: se muestra entero
+        el.style.setProperty('--max', max + 'px');
+        el.classList.add('texto-recortado');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ver-mas-btn';
+        btn.textContent = 'Ver más';
+        btn.addEventListener('click', () => {
+            const recortado = el.classList.toggle('texto-recortado');
+            btn.textContent = recortado ? 'Ver más' : 'Ver menos';
+        });
+        el.after(btn);
+    });
+</script>
+@endpush

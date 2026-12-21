@@ -26,7 +26,9 @@ class PanelTest extends TestCase
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get('/panel')->assertRedirect('/login');
-        $this->get('/login')->assertOk()->assertSee('Todas tus empresas, un solo acceso.')->assertSee('Tembiu');
+        $this->get('/login')->assertOk()->assertSee('Todas tus empresas, un solo acceso.')->assertSee('Tembiu')
+            ->assertSee('https://sistema.juricorpvillanueva.com/login')
+            ->assertSee('https://www.reservadelybytyruzu.com/admin/login');
     }
 
     public function test_admin_can_log_in_and_out(): void

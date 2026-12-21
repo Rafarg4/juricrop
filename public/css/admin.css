@@ -505,6 +505,7 @@ input.is-invalid, textarea.is-invalid, select.is-invalid { border-color: var(--d
     .auth-aside { display: none; }
     .auth-mobile-brand { display: flex; }
     .auth-mobile-empresas { display: flex; }
+    .auth-mobile-otros { display: flex; }
     th, td { padding: 12px 16px; }
     .hide-sm { display: none !important; }
 }
@@ -785,3 +786,19 @@ select.estado-select.badge {
 .comentario-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
 .comentario-texto { margin: 6px 0 0; white-space: pre-line; line-height: 1.55; }
 .articulo-descripcion { white-space: pre-line; line-height: 1.7; margin: 0; }
+.texto-recortado { max-height: var(--max, 300px); overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.ver-mas-btn { margin-top: 6px; padding: 0; background: none; border: 0; color: var(--primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ver-mas-btn:hover { text-decoration: underline; }
+
+/* ---------- Login: accesos a otros sistemas ---------- */
+a.auth-externo { color: inherit; text-decoration: none; border-style: dashed; transition: background .15s, border-color .15s; }
+a.auth-externo:hover, a.auth-externo:focus-visible { outline: none; background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .4); }
+a.auth-externo > span:nth-child(2) { flex: 1; min-width: 0; }
+a.auth-externo small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.auth-externo-ico { opacity: .7; flex: none; }
+.auth-mobile-otros { display: none; flex-direction: column; gap: 8px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+.auth-mobile-otros small { color: var(--text-2); font-size: 12.5px; font-weight: 600; }
+.auth-mobile-otros a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; color: inherit; text-decoration: none; font-size: 14px; }
+.auth-mobile-otros a:hover { border-color: var(--c); }
+.auth-mobile-otros a > span:nth-child(2) { flex: 1; }
+.auth-mobile-otros .emp-ico { width: 28px; height: 28px; border-radius: 8px; }

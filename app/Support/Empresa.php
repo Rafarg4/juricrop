@@ -28,6 +28,12 @@ class Empresa
         self::TEMBIU => ['nombre' => 'Tembiu', 'descripcion' => 'Clientes propios', 'color' => '#0284c7', 'icon' => 'utensils'],
     ];
 
+    /** Otros sistemas del grupo (fuera de este panel): se muestran en el login. */
+    public const OTROS_SISTEMAS = [
+        ['nombre' => 'Expedientes', 'descripcion' => 'sistema.juricorpvillanueva.com', 'url' => 'https://sistema.juricorpvillanueva.com/login', 'color' => '#475569', 'icon' => 'layers'],
+        ['nombre' => 'Reserva del Ybytyruzú', 'descripcion' => 'Administración web', 'url' => 'https://www.reservadelybytyruzu.com/admin/login', 'color' => '#0f766e', 'icon' => 'home'],
+    ];
+
     /** Empresas que comparten clientes entre sí. */
     public const COMPARTEN_CLIENTES = [self::LA_RESERVA, self::LOS_OLIVOS, self::JURIDICO];
 
