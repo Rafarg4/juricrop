@@ -86,6 +86,12 @@
             </a>
             @endif
             @if ($esJuridico)
+            <a href="{{ route('presupuestos.index') }}" @class(['nav-link', 'active' => request()->routeIs('presupuestos.*')])>
+                <x-icon name="calculator" /> Presupuestos
+            </a>
+            <a href="{{ route('cobros.index') }}" @class(['nav-link', 'active' => request()->routeIs('cobros.*')])>
+                <x-icon name="dollar" /> Pagos
+            </a>
             <a href="{{ route('articulos.index') }}" @class(['nav-link', 'active' => request()->routeIs('articulos.*')])>
                 <x-icon name="file-text" /> Artículos
             </a>

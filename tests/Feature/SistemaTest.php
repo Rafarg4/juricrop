@@ -30,9 +30,11 @@ class SistemaTest extends TestCase
 
     public function test_lista_las_migraciones_aplicadas(): void
     {
+        $masNueva = basename(collect(glob(database_path('migrations/*.php')))->sort()->last(), '.php'); // va primero
+
         $this->actingAs($this->developer())->get(route('sistema.migraciones'))->assertOk()
             ->assertSee('Base de datos al día')
-            ->assertSee('2026_12_19_000001_create_user_empresa_table')
+            ->assertSee($masNueva)
             ->assertSee('Aplicada');
     }
 
@@ -82,7 +84,7 @@ class SistemaTest extends TestCase
         $this->actingAs($this->developer());
 
         $this->get(route('sistema.migraciones'))->assertOk()->assertSee('Mostrando 1–10 de '.$total);
-        $this->get(route('sistema.migraciones', ['page' => 2]))->assertOk()
+        $this->get(route('sistema.migraciones', ['page' => (int) ceil($total / 10)]))->assertOk()
             ->assertSee('0001_01_01_000000_create_users_table'); // la más vieja queda al final
     }
 

@@ -3,11 +3,13 @@
 use App\Http\Controllers\ArticuloLeyController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\CobroJuridicoController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmpresaController;
 use App\Http\Controllers\LoteamientoController;
 use App\Http\Controllers\MoraController;
 use App\Http\Controllers\PagoController;
+use App\Http\Controllers\PresupuestoController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SeguimientoController;
@@ -83,6 +85,16 @@ Route::middleware('auth')->group(function () {
             Route::resource('articulos', ArticuloLeyController::class)->parameters(['articulos' => 'articulo'])->only(['index', 'create', 'store', 'show']);
             Route::resource('articulos', ArticuloLeyController::class)->parameters(['articulos' => 'articulo'])->only(['edit', 'update', 'destroy'])->middleware('editar');
             Route::delete('comentarios/{comentario}', [ArticuloLeyController::class, 'destroyComentario'])->name('comentarios.destroy')->middleware('editar');
+
+            // Presupuestos a clientes (imprimibles en PDF).
+            Route::resource('presupuestos', PresupuestoController::class)->only(['index', 'create', 'store', 'show']);
+            Route::resource('presupuestos', PresupuestoController::class)->only(['edit', 'update', 'destroy'])->middleware('editar');
+            Route::get('presupuestos/{presupuesto}/imprimir', [PresupuestoController::class, 'imprimir'])->name('presupuestos.imprimir');
+            Route::patch('presupuestos/{presupuesto}/estado', [PresupuestoController::class, 'estado'])->name('presupuestos.estado')->middleware('editar');
+
+            // Pagos de clientes de Jurídico.
+            Route::resource('pagos-clientes', CobroJuridicoController::class)->names('cobros')->parameters(['pagos-clientes' => 'cobro'])->only(['index', 'create', 'store']);
+            Route::resource('pagos-clientes', CobroJuridicoController::class)->names('cobros')->parameters(['pagos-clientes' => 'cobro'])->only(['edit', 'update', 'destroy'])->middleware('editar');
         });
 
         // Configuraciones del sistema: solo desarrollador.
