@@ -1,0 +1,54 @@
+{
+    "origen": "Jacek Josefowicz.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "2",
+        "nombre": "Jacek",
+        "apellido": "Josefowicz"
+    },
+    "venta": {
+        "lote": "4",
+        "manzana": "18",
+        "superficie": 800,
+        "fecha_venta": "2025-04-01",
+        "moneda": "USD",
+        "precio_total": 54360,
+        "entrega_inicial": 15000,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 24,
+        "monto_cuota": 1640,
+        "fecha_primer_vencimiento": "2025-05-01",
+        "mora_tasa": 1.143,
+        "mora_dias_gracia": 0,
+        "mora_tope": null,
+        "observaciones": "Migrada de planilla (PDF). Financiado: entrega inicial USD 15.000 y 24 cuotas de USD 1.640. En la planilla figura una \"K\" junto a la manzana. Pagarés de las cuotas 1 a 9: pendientes. Mora como en la planilla: USD 0,625 por día por cuota (1,143% mensual, sin días de gracia). Documento del cliente pendiente (cargado como 2). Fecha de venta estimada."
+    },
+    "pagos": [
+        {
+            "fecha": "2025-07-28", "medio": "efectivo", "observacion": "Recibo N° 88 (planilla). Efectivo, trajo Dr. Asu",
+            "cuotas": [{ "cuota": 1, "monto": 1640 }, { "cuota": 2, "monto": 1640 }]
+        },
+        {
+            "fecha": "2025-09-11", "medio": "efectivo", "observacion": "Recibo N° 92 (planilla). Efectivo, trajo Licen",
+            "cuotas": [{ "cuota": 3, "monto": 1640 }, { "cuota": 4, "monto": 1640 }]
+        },
+        {
+            "fecha": "2025-11-12", "medio": "efectivo", "observacion": "Recibo N° 102 (planilla). Medio de pago no indicado en la planilla",
+            "cuotas": [{ "cuota": 5, "monto": 1640 }, { "cuota": 6, "monto": 1640 }]
+        },
+        {
+            "fecha": "2026-01-28", "medio": "efectivo", "observacion": "Recibo N° 112 (planilla). Medio de pago no indicado en la planilla",
+            "cuotas": [{ "cuota": 7, "monto": 1640 }, { "cuota": 8, "monto": 1640 }, { "cuota": 9, "monto": 1640 }, { "cuota": 10, "monto": 1595.38 }]
+        },
+        {
+            "fecha": "2026-11-27", "medio": "transferencia", "comprobante": "016/152", "observacion": "Recibo N° 016/152 (planilla). Cuotas 11 a 15 con intereses por atraso",
+            "cuotas": [
+                { "cuota": 10, "monto": 44.62 },
+                { "cuota": 11, "monto": 1640, "mora": 171.85 },
+                { "cuota": 12, "monto": 1640, "mora": 152.48 },
+                { "cuota": 13, "monto": 1640, "mora": 133.73 },
+                { "cuota": 14, "monto": 1640, "mora": 114.36 },
+                { "cuota": 15, "monto": 338.37, "mora": 95.61 }
+            ]
+        }
+    ]
+}

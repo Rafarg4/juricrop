@@ -127,9 +127,10 @@ class ImportarVenta extends Command
             'fecha_entrega' => $v['fecha_entrega'] ?? null,
             'monto_financiado' => $financiado,
             'tasa_interes' => $v['tasa_interes'] ?? 0,
-            'mora_tasa' => $v['mora_tasa'] ?? ($config['activa'] ? $config['tasa'] : 0),
-            'mora_dias_gracia' => $v['mora_dias_gracia'] ?? $config['gracia'],
-            'mora_tope' => $v['mora_tope'] ?? $config['tope'],
+            // array_key_exists: un null explícito en el archivo (p. ej. "mora_tope": null) se respeta.
+            'mora_tasa' => array_key_exists('mora_tasa', $v) ? (float) $v['mora_tasa'] : ($config['activa'] ? $config['tasa'] : 0),
+            'mora_dias_gracia' => array_key_exists('mora_dias_gracia', $v) ? (int) $v['mora_dias_gracia'] : $config['gracia'],
+            'mora_tope' => array_key_exists('mora_tope', $v) ? $v['mora_tope'] : $config['tope'],
             'cantidad_cuotas' => $v['cantidad_cuotas'],
             'monto_cuota' => $plan[0]['monto'],
             'total_intereses' => round(array_sum(array_column($plan, 'interes')), $dec),
@@ -145,19 +146,31 @@ class ImportarVenta extends Command
             throw new RuntimeException("El plan generado da cuotas de {$plan[0]['monto']}, pero el archivo dice {$v['monto_cuota']}. Revisá precio, entrega y cantidad de cuotas.");
         }
 
+        // Cada pago se aplica a las cuotas que indica el archivo: {"cuota": 3, "monto": 1640}
+        // o, si cubrió varias, "cuotas": [{"cuota": 7, "monto": 1640, "mora": 0}, ...].
+        // "mora" es el interés por atraso que se cobró en esa cuota (además del monto).
         foreach ($datos['pagos'] ?? [] as $i => $p) {
-            $cuota = $venta->cuotas()->where('numero', $p['cuota'])->first()
-                ?? throw new RuntimeException("Pago ".($i + 1).": la venta no tiene cuota {$p['cuota']}.");
-            $monto = round((float) $p['monto'], $dec);
-            if ($monto <= 0 || $monto > round($cuota->saldo(), $dec)) {
-                throw new RuntimeException("Pago ".($i + 1).": el monto {$monto} no corresponde al saldo de la cuota {$cuota->numero} ({$cuota->saldo()}).");
+            $partes = $p['cuotas'] ?? [['cuota' => $p['cuota'] ?? null, 'monto' => $p['monto'] ?? 0, 'mora' => $p['mora'] ?? 0]];
+            $aplicaciones = [];
+
+            foreach ($partes as $parte) {
+                $cuota = $venta->cuotas()->where('numero', $parte['cuota'])->first()
+                    ?? throw new RuntimeException('Pago '.($i + 1).": la venta no tiene cuota {$parte['cuota']}.");
+                $monto = round((float) $parte['monto'], $dec);
+                $moraCuota = round((float) ($parte['mora'] ?? 0), $dec);
+                if ($monto < 0 || $moraCuota < 0 || ($monto <= 0 && $moraCuota <= 0) || $monto > round($cuota->saldo(), $dec)) {
+                    throw new RuntimeException('Pago '.($i + 1).": el monto {$monto} no corresponde al saldo de la cuota {$cuota->numero} ({$cuota->saldo()}).");
+                }
+                $aplicaciones[] = ['cuota' => $cuota, 'monto' => $monto, 'mora' => $moraCuota];
+                // Para validar bien si el mismo pago vuelve a nombrar la cuota.
+                $cuota->monto_pagado = (float) $cuota->monto_pagado + $monto;
             }
 
             $pago = $venta->pagos()->create([
                 'user_id' => $user?->id,
                 'fecha' => $p['fecha'],
-                'monto' => $monto,
-                'mora' => 0,
+                'monto' => round(array_sum(array_column($aplicaciones, 'monto')), $dec),
+                'mora' => round(array_sum(array_column($aplicaciones, 'mora')), $dec),
                 'mora_condonada' => 0,
                 'medio' => $p['medio'] ?? 'deposito',
                 'banco' => $p['banco'] ?? null,
@@ -165,8 +178,10 @@ class ImportarVenta extends Command
                 'observacion' => $p['observacion'] ?? null,
                 'migrado' => true,
             ]);
-            $pago->cuotas()->attach($cuota->id, ['monto' => $monto, 'mora' => 0, 'mora_condonada' => 0]);
-            $registro->recalcularCuota($cuota);
+            foreach ($aplicaciones as $a) {
+                $pago->cuotas()->attach($a['cuota']->id, ['monto' => $a['monto'], 'mora' => $a['mora'], 'mora_condonada' => 0]);
+                $registro->recalcularCuota($a['cuota']);
+            }
         }
 
         return $venta->refresh();

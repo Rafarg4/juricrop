@@ -1,0 +1,70 @@
+{
+    "origen": "TOMASZ MACIEJ.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "3",
+        "nombre": "Tomasz",
+        "apellido": "Maciej Lukasiak"
+    },
+    "venta": {
+        "lote": "22",
+        "manzana": "9",
+        "superficie": 1000,
+        "fecha_venta": "2024-06-05",
+        "moneda": "USD",
+        "precio_total": 36200,
+        "entrega_inicial": 2000,
+        "fecha_entrega": "2024-06-05",
+        "tasa_interes": 0,
+        "cantidad_cuotas": 60,
+        "monto_cuota": 570,
+        "fecha_primer_vencimiento": "2024-07-15",
+        "mora_tasa": 1.2,
+        "mora_dias_gracia": 0,
+        "mora_tope": null,
+        "observaciones": "Migrada de planilla (PDF). Financiado: entrega inicial USD 2.000 (pagada el 05/06/2024) y 60 cuotas de USD 570. Pagarés: pendientes. Mora como en la planilla: 1,2% mensual, sin días de gracia. Documento del cliente pendiente (cargado como 3)."
+    },
+    "pagos": [
+        {
+            "fecha": "2024-08-12", "medio": "efectivo", "observacion": "Medio de pago no indicado en la planilla",
+            "cuotas": [{ "cuota": 1, "monto": 570 }, { "cuota": 2, "monto": 570 }, { "cuota": 3, "monto": 180 }]
+        },
+        {
+            "fecha": "2024-10-01", "medio": "deposito", "banco": "Zeta", "comprobante": "6614",
+            "cuotas": [{ "cuota": 3, "monto": 390 }, { "cuota": 4, "monto": 570 }, { "cuota": 5, "monto": 140 }]
+        },
+        {
+            "fecha": "2024-11-21", "medio": "efectivo", "observacion": "Medio de pago no indicado en la planilla",
+            "cuotas": [{ "cuota": 5, "monto": 430 }, { "cuota": 6, "monto": 570 }, { "cuota": 7, "monto": 320 }]
+        },
+        {
+            "fecha": "2025-02-17", "medio": "efectivo", "observacion": "Recibo N° 104 (planilla). Medio de pago no indicado en la planilla",
+            "cuotas": [
+                { "cuota": 7, "monto": 250 }, { "cuota": 8, "monto": 570 }, { "cuota": 9, "monto": 570 }, { "cuota": 10, "monto": 570 },
+                { "cuota": 11, "monto": 570 }, { "cuota": 12, "monto": 570 }, { "cuota": 13, "monto": 570 }, { "cuota": 14, "monto": 380 }
+            ]
+        },
+        {
+            "fecha": "2025-09-19", "medio": "efectivo", "observacion": "Recibos N° 106 y 111 (planilla). Medio de pago no indicado en la planilla",
+            "cuotas": [{ "cuota": 14, "monto": 190 }, { "cuota": 15, "monto": 570 }]
+        },
+        {
+            "fecha": "2025-11-22", "medio": "efectivo", "observacion": "Recibo N° 111 (planilla). Medio de pago no indicado en la planilla",
+            "cuotas": [{ "cuota": 16, "monto": 570 }]
+        },
+        {
+            "fecha": "2026-01-29", "medio": "efectivo", "observacion": "Recibo N° 113 (planilla; la cuota 17 figura con 111 y 113). Medio de pago no indicado en la planilla",
+            "cuotas": [{ "cuota": 17, "monto": 570 }, { "cuota": 18, "monto": 570 }, { "cuota": 19, "monto": 570 }, { "cuota": 20, "monto": 570 }]
+        },
+        {
+            "fecha": "2026-11-27", "medio": "efectivo", "observacion": "Cuotas 21 a 26 con intereses por atraso. La cuota 21 tuvo un pago parcial el 24/07/2026 (recibo 136) sin monto en la planilla: se cargó todo en este pago. Medio de pago no indicado",
+            "cuotas": [
+                { "cuota": 21, "monto": 570, "mora": 56.07 },
+                { "cuota": 22, "monto": 570, "mora": 48.75 },
+                { "cuota": 23, "monto": 570, "mora": 41.73 },
+                { "cuota": 24, "monto": 570, "mora": 27.64 },
+                { "cuota": 25, "monto": 570, "mora": 27.64 },
+                { "cuota": 26, "monto": 121.83, "mora": 20.58 }
+            ]
+        }
+    ]
+}

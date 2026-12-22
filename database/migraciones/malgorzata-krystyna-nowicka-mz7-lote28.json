@@ -1,0 +1,67 @@
+{
+    "origen": "MALGORZATA KRISTINA.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "4",
+        "nombre": "Malgorzata Krystyna",
+        "apellido": "Nowicka"
+    },
+    "venta": {
+        "lote": "28",
+        "manzana": "7",
+        "superficie": 1000,
+        "fecha_venta": "2024-06-15",
+        "moneda": "USD",
+        "precio_total": 45278,
+        "entrega_inicial": 2000,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 60,
+        "monto_cuota": 721.30,
+        "fecha_primer_vencimiento": "2024-07-15",
+        "observaciones": "Migrada de planilla (PDF). Financiado: entrega inicial USD 2.000 (pagada) y 60 cuotas de USD 721,30. Pagarés: pendientes. La planilla no trae el monto de cada depósito: cada cuota se cargó entera en la fecha en que terminó de pagarse. Documento del cliente pendiente (cargado como 4). Fecha de venta estimada."
+    },
+    "pagos": [
+        { "fecha": "2024-07-18", "medio": "deposito", "comprobante": "10012550372", "cuotas": [{ "cuota": 1, "monto": 721.30 }] },
+        { "fecha": "2024-08-21", "medio": "deposito", "banco": "Zeta", "comprobante": "22975", "cuotas": [{ "cuota": 2, "monto": 721.30 }] },
+        { "fecha": "2024-09-16", "medio": "deposito", "banco": "Zeta", "comprobante": "6613", "cuotas": [{ "cuota": 3, "monto": 721.30 }] },
+        {
+            "fecha": "2024-11-18", "medio": "deposito", "banco": "Zeta", "comprobante": "6705",
+            "observacion": "La cuota 4 se pagó con los depósitos 6613 (16/09/2024) y 6705",
+            "cuotas": [{ "cuota": 4, "monto": 721.30 }]
+        },
+        {
+            "fecha": "2024-12-09", "medio": "deposito", "banco": "Zeta", "comprobante": "6706",
+            "observacion": "Cuota 5: depósitos 6705 (18/11/2024) y 6706. Cuota 6: depósitos 6706 y 6707",
+            "cuotas": [{ "cuota": 5, "monto": 721.30 }, { "cuota": 6, "monto": 721.30 }]
+        },
+        {
+            "fecha": "2025-02-14", "medio": "deposito", "banco": "Zeta", "comprobante": "6707 / 8420",
+            "observacion": "La planilla dice 14/2/2024 y 21/10/24 (depósitos 6707 y 8420); se tomó 14/02/2025",
+            "cuotas": [{ "cuota": 7, "monto": 721.30 }]
+        },
+        {
+            "fecha": "2025-05-27", "medio": "deposito", "banco": "Zeta", "comprobante": "8420",
+            "observacion": "La cuota 8 figura con el depósito 8420 (21/10) y el pago del 27/05",
+            "cuotas": [{ "cuota": 8, "monto": 721.30 }, { "cuota": 9, "monto": 721.30 }]
+        },
+        {
+            "fecha": "2025-06-28", "medio": "efectivo", "observacion": "Medio de pago no indicado en la planilla (la cuota 10 figura con fecha 28/6/2026)",
+            "cuotas": [{ "cuota": 10, "monto": 721.30 }, { "cuota": 11, "monto": 721.30 }]
+        },
+        {
+            "fecha": "2025-09-19", "medio": "efectivo", "observacion": "La cuota 12 se pagó entre el 11/09 y el 19/09/2025. Medio de pago no indicado en la planilla",
+            "cuotas": [{ "cuota": 12, "monto": 721.30 }, { "cuota": 13, "monto": 721.30 }]
+        },
+        {
+            "fecha": "2025-11-22", "medio": "efectivo", "observacion": "Recibos N° 104 (12/11/2025) y 106 (planilla). Medio de pago no indicado",
+            "cuotas": [{ "cuota": 14, "monto": 721.30 }, { "cuota": 15, "monto": 721.30 }]
+        },
+        {
+            "fecha": "2026-01-29", "medio": "efectivo", "observacion": "Recibo N° 111 (planilla). Medio de pago no indicado",
+            "cuotas": [{ "cuota": 16, "monto": 721.30 }, { "cuota": 17, "monto": 721.30 }]
+        },
+        {
+            "fecha": "2026-07-24", "medio": "efectivo", "observacion": "Recibo N° 135 (planilla). Pago parcial de la cuota 18. Medio de pago no indicado",
+            "cuotas": [{ "cuota": 18, "monto": 384.80 }]
+        }
+    ]
+}
