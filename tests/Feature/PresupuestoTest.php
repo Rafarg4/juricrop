@@ -56,8 +56,8 @@ class PresupuestoTest extends TestCase
     {
         $this->get(route('presupuestos.index'))->assertOk()->assertSee('Aún no hay presupuestos');
         $this->get(route('presupuestos.create'))->assertOk()->assertSee('Ortiz, Lucía');
-        $this->get(route('cobros.index'))->assertOk()->assertSee('Pagos de clientes');
-        $this->get(route('cobros.create'))->assertOk()->assertSee('Registrar pago de cliente');
+        $this->get(route('cobros.index'))->assertOk()->assertSee('<h1>Pagos', false);
+        $this->get(route('cobros.create'))->assertOk()->assertSee('Registrar pago');
     }
 
     public function test_crea_presupuesto_con_items_y_total(): void

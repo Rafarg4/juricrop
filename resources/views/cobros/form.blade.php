@@ -10,7 +10,7 @@
 @section('title', $editing ? 'Editar pago' : 'Registrar pago')
 
 @section('breadcrumb')
-    <a href="{{ route('cobros.index') }}">Pagos de clientes</a>
+    <a href="{{ route('cobros.index') }}">Pagos</a>
     <x-icon name="chevron-right" :size="14" />
     <span class="current">{{ $editing ? 'Editar' : 'Registrar' }}</span>
 @endsection
@@ -18,7 +18,7 @@
 @section('content')
     <div class="page-header">
         <div>
-            <h1>{{ $editing ? 'Editar pago' : 'Registrar pago de cliente' }}</h1>
+            <h1>{{ $editing ? 'Editar pago' : 'Registrar pago' }}</h1>
             <p>Honorarios, gastos u otros pagos de un cliente de Jurídico.</p>
         </div>
     </div>

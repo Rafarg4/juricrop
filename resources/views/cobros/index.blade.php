@@ -1,13 +1,13 @@
 @extends('layouts.panel')
 
-@section('title', 'Pagos de clientes')
+@section('title', 'Pagos')
 
 @php use App\Support\Moneda; @endphp
 
 @section('content')
     <div class="page-header">
         <div>
-            <h1>Pagos de clientes <x-empresa-badge slug="juridico" class="lg" /></h1>
+            <h1>Pagos <x-empresa-badge slug="juridico" class="lg" /></h1>
             <p>
                 Del {{ \Illuminate\Support\Carbon::parse($desde)->format('d/m/Y') }} al {{ \Illuminate\Support\Carbon::parse($hasta)->format('d/m/Y') }}
                 @forelse ($totales as $t)
