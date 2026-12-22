@@ -76,7 +76,10 @@ class RegistroDePagos
                 }
 
                 if ($cond > 0 || $paga > 0 || $aplica > 0) {
-                    $aplicaciones[$cuota->id] = ['cuota' => $cuota, 'monto' => $aplica, 'mora' => $paga, 'mora_condonada' => $cond];
+                    $aplicaciones[$cuota->id] = [
+                        'cuota' => $cuota, 'monto' => $aplica, 'mora' => $paga, 'mora_condonada' => $cond,
+                        'punitorio' => Mora::partePunitoria($paga, (float) $venta->mora_punitorio, $dec),
+                    ];
                 }
             }
 
@@ -84,13 +87,14 @@ class RegistroDePagos
                 ...Arr::except($data, ['condonar']),
                 'monto' => round(array_sum(array_column($aplicaciones, 'monto')), $dec),
                 'mora' => round(array_sum(array_column($aplicaciones, 'mora')), $dec),
+                'punitorio' => round(array_sum(array_column($aplicaciones, 'punitorio')), $dec),
                 'mora_condonada' => $condonar,
                 'motivo_condonacion' => $condonar > 0 ? ($data['motivo_condonacion'] ?? null) : null,
                 'user_id' => $user?->id,
             ]);
 
             foreach ($aplicaciones as $id => $a) {
-                $pago->cuotas()->attach($id, Arr::only($a, ['monto', 'mora', 'mora_condonada']));
+                $pago->cuotas()->attach($id, Arr::only($a, ['monto', 'mora', 'mora_condonada', 'punitorio']));
                 $this->recalcularCuota($a['cuota']);
             }
 

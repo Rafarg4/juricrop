@@ -58,7 +58,7 @@
         </div>
         <div class="card stat-card">
             <span class="icon-chip amber"><x-icon name="clock" /></span>
-            <div><div class="stat-value">{{ $venta->dinero($saldo) }}</div><div class="stat-label">Saldo pendiente</div>@if ($moraTotal > 0)<div class="mora-note">+ mora {{ $venta->dinero($moraTotal) }}</div>@endif</div>
+            <div><div class="stat-value">{{ $venta->dinero($saldo) }}</div><div class="stat-label">Saldo pendiente</div>@if ($moraTotal > 0)<div class="mora-note">+ mora {{ $venta->dinero($moraTotal) }}@if ($punitorioTotal > 0) (incl. punitorio {{ $venta->dinero($punitorioTotal) }})@endif</div>@endif</div>
         </div>
         <div class="card stat-card stat-avance">
             <span @class(['icon-chip', 'green' => $saldo <= 0])><x-icon name="check-circle" /></span>
@@ -148,7 +148,7 @@
                         <tr @class(['row-anulado' => $p->anulado()])>
                             <td><strong>{{ $p->numeroRecibo() }}</strong></td>
                             <td>{{ $p->fecha->format('d/m/Y') }}</td>
-                            <td class="num"><strong>{{ $venta->dinero($p->total(), false) }}</strong>@if ((float) $p->mora > 0)<div class="mora-note">incl. mora {{ $venta->dinero($p->mora) }}</div>@endif</td>
+                            <td class="num"><strong>{{ $venta->dinero($p->total(), false) }}</strong>@if ((float) $p->mora > 0)<div class="mora-note">incl. mora {{ $venta->dinero($p->mora) }}@if ((float) $p->punitorio > 0) (punitorio {{ $venta->dinero($p->punitorio) }})@endif</div>@endif</td>
                             <td>
                                 {{ $p->detalleCuotas() }}
                                 @if ($p->anulado())
@@ -210,7 +210,7 @@
                             @switch($estado)
                                 @case('pagada')<span class="badge badge-green"><span class="dot"></span> Pagada</span>@break
                                 @case('parcial')<span class="badge badge-amber"><span class="dot"></span> Parcial</span>@break
-                                @case('vencida')<span class="badge badge-red"><span class="dot"></span> Vencida</span>@if (isset($moras[$c->id]))<div class="mora-note" style="margin-top:3px">Mora {{ $venta->dinero($moras[$c->id]['mora']) }} · {{ $moras[$c->id]['dias'] }} días</div>@endif @break
+                                @case('vencida')<span class="badge badge-red"><span class="dot"></span> Vencida</span>@if (isset($moras[$c->id]))<div class="mora-note" style="margin-top:3px">Mora {{ $venta->dinero($moras[$c->id]['mora']) }} · {{ $moras[$c->id]['dias'] }} días</div>{!! $moras[$c->id]['punitorio'] > 0 ? '<div class="mora-note">incl. punitorio '.e($venta->dinero($moras[$c->id]['punitorio'])).'</div>' : '' !!} @endif @break
                                 @default<span class="badge badge-gray"><span class="dot"></span> Pendiente</span>
                             @endswitch
                         </td>

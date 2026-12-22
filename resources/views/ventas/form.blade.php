@@ -163,6 +163,16 @@
                                 @error('mora_tope')<div class="error"><x-icon name="alert-circle" :size="14" /> {{ $message }}</div>@else<div class="help">Máx. de mora sobre la cuota.</div>@enderror
                             </div>
                         </div>
+                        <div class="form-row-3">
+                            <div class="field">
+                                <label for="mora_punitorio">Interés punitorio</label>
+                                <div class="input-suffix">
+                                    <input type="number" id="mora_punitorio" name="mora_punitorio" value="{{ $num('mora_punitorio', 0) }}" min="0" max="100" step="0.01" @class(['is-invalid' => $err('mora_punitorio')])>
+                                    <span>% del moratorio</span>
+                                </div>
+                                @error('mora_punitorio')<div class="error"><x-icon name="alert-circle" :size="14" /> {{ $message }}</div>@else<div class="help">0 = sin punitorio.</div>@enderror
+                            </div>
+                        </div>
                         @unless ($moraActiva)
                             <div class="help" style="margin-top:-4px"><x-icon name="alert-circle" :size="13" /> La mora está desactivada en los parámetros generales: no se cobrará hasta activarla.</div>
                         @endunless

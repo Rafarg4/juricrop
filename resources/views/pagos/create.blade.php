@@ -5,6 +5,10 @@
     $cuotasCol = collect($cuotasJs);
     $saldoTotal = round($cuotasCol->sum('saldo'), $dec);
     $moraTotal = round($cuotasCol->sum('mora'), $dec);
+    $punitorioTotal = round($cuotasCol->sum('pun'), $dec);
+    $desgloseMora = $punitorioTotal > 0
+        ? ': interés moratorio '.$venta->dinero($moraTotal - $punitorioTotal).' + interés punitorio '.$venta->dinero($punitorioTotal)
+        : '';
     $vencido = round($cuotasCol->where('vencida', true)->sum(fn ($c) => $c['saldo'] + $c['mora']), $dec);
     $proxima = $cuotasCol->first();
     $proximaTotal = $proxima ? round($proxima['saldo'] + $proxima['mora'], $dec) : null;
@@ -33,7 +37,7 @@
     @if ($moraTotal > 0)
         <div class="alert alert-error">
             <x-icon name="clock" />
-            <div>Esta venta tiene <strong>{{ $venta->dinero($moraTotal) }}</strong> de mora por atraso ({{ $venta->condicionesMora() }}). Se cobra antes que la cuota.</div>
+            <div>Esta venta tiene <strong>{{ $venta->dinero($moraTotal) }}</strong> de mora por atraso{{ $desgloseMora }} ({{ $venta->condicionesMora() }}). Se cobra antes que la cuota.</div>
         </div>
     @endif
 
@@ -142,6 +146,7 @@
                         <ul class="summary">
                             <li><span>Saldo de cuotas</span><strong id="res-saldo-actual">{{ $venta->dinero($saldoTotal) }}</strong></li>
                             <li id="li-mora" @style(['display:none' => ! $moraAplica])><span>Mora pendiente</span><strong id="res-mora" style="color:var(--danger)">—</strong></li>
+                            <li id="li-punitorio" style="display:none"><span>incl. interés punitorio</span><strong id="res-punitorio">—</strong></li>
                             <li id="li-condonado" style="display:none"><span>Descuento de mora</span><strong id="res-condonado">—</strong></li>
                             <li><span>Este pago</span><strong id="res-pago">—</strong></li>
                             <li class="total"><span>Saldo después</span><strong id="res-saldo">—</strong></li>

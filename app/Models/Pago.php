@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable([
-    'venta_id', 'user_id', 'fecha', 'monto', 'mora', 'mora_condonada', 'motivo_condonacion', 'medio', 'banco', 'comprobante', 'observacion', 'migrado',
+    'venta_id', 'user_id', 'fecha', 'monto', 'mora', 'punitorio', 'mora_condonada', 'motivo_condonacion', 'medio', 'banco', 'comprobante', 'observacion', 'migrado',
     'anulado_at', 'anulado_por', 'motivo_anulacion',
 ])]
 class Pago extends Model
@@ -29,6 +29,7 @@ class Pago extends Model
             'fecha' => 'date',
             'monto' => 'decimal:2',
             'mora' => 'decimal:2',
+            'punitorio' => 'decimal:2',
             'mora_condonada' => 'decimal:2',
             'anulado_at' => 'datetime',
             'migrado' => 'boolean',
@@ -52,7 +53,7 @@ class Pago extends Model
 
     public function cuotas(): BelongsToMany
     {
-        return $this->belongsToMany(Cuota::class, 'pago_cuota')->withPivot(['monto', 'mora', 'mora_condonada'])->withTimestamps()->orderBy('numero');
+        return $this->belongsToMany(Cuota::class, 'pago_cuota')->withPivot(['monto', 'mora', 'punitorio', 'mora_condonada'])->withTimestamps()->orderBy('numero');
     }
 
     public function scopeActivos(Builder $query): void
@@ -63,6 +64,12 @@ class Pago extends Model
     public function anulado(): bool
     {
         return $this->anulado_at !== null;
+    }
+
+    /** Interés moratorio cobrado (la mora sin la parte punitoria). */
+    public function moratorio(): float
+    {
+        return round((float) $this->mora - (float) $this->punitorio, 2);
     }
 
     /** Total recibido: cuotas + mora. */

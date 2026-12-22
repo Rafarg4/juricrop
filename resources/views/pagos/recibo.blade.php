@@ -117,10 +117,17 @@
     @foreach ($pago->cuotas as $c)
         @php $parcial = (float) $c->pivot->monto > 0 && (float) $c->pivot->monto < (float) $c->monto; @endphp
         @if ((float) $c->pivot->mora > 0)
+            @php $pun = (float) $c->pivot->punitorio; @endphp
             <div class="item">
-                <span>Mora cuota {{ $c->numero }}<br><span class="small">Atraso desde {{ $c->fecha_vencimiento->format('d/m/Y') }}</span></span>
-                <span class="num">{{ $m($c->pivot->mora) }}</span>
+                <span>{{ $pun > 0 ? 'Int. moratorio' : 'Mora' }} cuota {{ $c->numero }}<br><span class="small">Atraso desde {{ $c->fecha_vencimiento->format('d/m/Y') }}</span></span>
+                <span class="num">{{ $m((float) $c->pivot->mora - $pun) }}</span>
             </div>
+            @if ($pun > 0)
+                <div class="item">
+                    <span>Int. punitorio cuota {{ $c->numero }}</span>
+                    <span class="num">{{ $m($pun) }}</span>
+                </div>
+            @endif
         @endif
         @if ((float) $c->pivot->monto > 0)
             <div class="item">
@@ -133,7 +140,12 @@
     @if ((float) $pago->mora > 0)
         <hr class="sep">
         <div class="row"><span class="k">Cuotas:</span><span class="v num">{{ $m($pago->monto) }}</span></div>
-        <div class="row"><span class="k">Mora:</span><span class="v num">{{ $m($pago->mora) }}</span></div>
+        @if ((float) $pago->punitorio > 0)
+            <div class="row"><span class="k">Int. moratorio:</span><span class="v num">{{ $m($pago->moratorio()) }}</span></div>
+            <div class="row"><span class="k">Int. punitorio:</span><span class="v num">{{ $m($pago->punitorio) }}</span></div>
+        @else
+            <div class="row"><span class="k">Mora:</span><span class="v num">{{ $m($pago->mora) }}</span></div>
+        @endif
     @endif
     <hr class="sep2">
     <div class="total"><span class="t">TOTAL {{ Moneda::simbolo($venta->moneda) }}</span><span class="v num">{{ $m($pago->total()) }}</span></div>

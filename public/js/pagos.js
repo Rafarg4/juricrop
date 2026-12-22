@@ -85,7 +85,7 @@
                 : '<span class="badge badge-amber" style="margin-top:4px">Queda parcial</span>');
             var detalle = [];
             if (c.mora > 0) {
-                detalle.push('<span style="color:var(--danger)">Mora ' + fmt(c.mora) + ' · ' + c.dias + ' días</span>');
+                detalle.push('<span style="color:var(--danger)">Mora ' + fmt(c.mora) + ' · ' + c.dias + ' días' + (c.pun > 0 ? ' (incl. punitorio ' + fmt(c.pun) + ')' : '') + '</span>');
             }
             var lineas = '';
             if (cnd > 0) lineas += '<div style="font-size:12px" class="text-2">Descuento ' + fmt(cnd) + '</div>';
@@ -105,6 +105,11 @@
         $('res-saldo-actual').textContent = fmt(t.saldo);
         $('res-mora').textContent = fmt(t.mora);
         $('li-mora').style.display = t.mora > 0 ? '' : 'none';
+        var pun = round(sum(cuotas, function (c) { return c.pun || 0; }));
+        if ($('li-punitorio')) {
+            $('res-punitorio').textContent = fmt(pun);
+            $('li-punitorio').style.display = pun > 0 ? '' : 'none';
+        }
         $('li-condonado').style.display = cond > 0 ? '' : 'none';
         $('res-condonado').textContent = '− ' + fmt(Math.min(cond, t.mora));
         $('res-pago').textContent = fmt(monto);

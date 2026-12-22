@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'cliente_id', 'user_id', 'lote', 'manzana', 'superficie', 'fecha_venta', 'moneda',
     'precio_total', 'entrega_inicial', 'fecha_entrega', 'monto_financiado', 'tasa_interes',
-    'mora_tasa', 'mora_dias_gracia', 'mora_tope',
+    'mora_tasa', 'mora_dias_gracia', 'mora_tope', 'mora_punitorio',
     'cantidad_cuotas', 'monto_cuota', 'total_intereses', 'fecha_primer_vencimiento',
     'estado', 'migrado', 'observaciones',
 ])]
@@ -33,6 +33,7 @@ class Venta extends Model
             'mora_tasa' => 'decimal:3',
             'mora_dias_gracia' => 'integer',
             'mora_tope' => 'decimal:2',
+            'mora_punitorio' => 'decimal:2',
             'monto_cuota' => 'decimal:2',
             'total_intereses' => 'decimal:2',
             'migrado' => 'boolean',
@@ -116,7 +117,7 @@ class Venta extends Model
         };
     }
 
-    /** "3% mensual · 5 días de gracia · tope 20%" o null si no cobra mora. */
+    /** "3% mensual · 5 días de gracia · tope 20% · punitorio 30%" o null si no cobra mora. */
     public function condicionesMora(): ?string
     {
         if ((float) $this->mora_tasa <= 0) {
@@ -128,6 +129,9 @@ class Venta extends Model
         $texto .= $this->mora_dias_gracia ? " · {$this->mora_dias_gracia} días de gracia" : ' · sin días de gracia';
         if ((float) $this->mora_tope > 0) {
             $texto .= ' · tope '.$num($this->mora_tope).'% de la cuota';
+        }
+        if ((float) $this->mora_punitorio > 0) {
+            $texto .= ' · punitorio '.$num($this->mora_punitorio).'% del moratorio';
         }
 
         return $texto;

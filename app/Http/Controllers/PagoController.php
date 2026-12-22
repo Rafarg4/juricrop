@@ -147,6 +147,7 @@ class PagoController extends Controller
             'saldo' => round($c->saldo(), $dec),
             'vencida' => $c->fecha_vencimiento->lt($fecha),
             'mora' => (float) ($moras[$c->id]['mora'] ?? 0),
+            'pun' => (float) ($moras[$c->id]['punitorio'] ?? 0),
             'dias' => (int) ($moras[$c->id]['dias'] ?? 0),
         ])->values()->all();
     }

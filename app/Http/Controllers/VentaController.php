@@ -22,6 +22,7 @@ class VentaController extends Controller
         'mora_tasa' => ['nullable', 'numeric', 'min:0', 'max:100'],
         'mora_dias_gracia' => ['nullable', 'integer', 'min:0', 'max:365'],
         'mora_tope' => ['nullable', 'numeric', 'gt:0', 'max:1000'],
+        'mora_punitorio' => ['nullable', 'numeric', 'min:0', 'max:100'],
     ];
 
     public function index(Request $request): View
@@ -71,6 +72,7 @@ class VentaController extends Controller
                 'mora_tasa' => $config['activa'] ? $config['tasa'] : 0,
                 'mora_dias_gracia' => $config['gracia'],
                 'mora_tope' => $config['tope'],
+                'mora_punitorio' => $config['activa'] ? $config['punitorio'] : 0,
             ]),
             'moraActiva' => $config['activa'],
             'clientes' => Cliente::deEmpresa(Empresa::LA_RESERVA)->orderBy('apellido')->orderBy('nombre')->get(),
@@ -109,6 +111,7 @@ class VentaController extends Controller
             'pagos' => $venta->pagos()->with(['cuotas', 'user', 'anuladoPor'])->latest('fecha')->latest('id')->get(),
             'moras' => $moras,
             'moraTotal' => round($moras->sum('mora'), $venta->decimales()),
+            'punitorioTotal' => round($moras->sum('punitorio'), $venta->decimales()),
             'seguimientos' => $venta->seguimientos()->with('user')->get(),
         ]);
     }
@@ -134,6 +137,7 @@ class VentaController extends Controller
             'proxima' => $cuotas->first(fn ($c) => $c->estado !== Cuota::PAGADA && ! $c->estaVencida()),
             'moras' => $moras,
             'moraTotal' => round($moras->sum('mora'), $venta->decimales()),
+            'punitorioTotal' => round($moras->sum('punitorio'), $venta->decimales()),
         ]);
     }
 
@@ -238,6 +242,7 @@ class VentaController extends Controller
             'mora_tasa' => 'tasa de mora',
             'mora_dias_gracia' => 'días de gracia',
             'mora_tope' => 'tope de mora',
+            'mora_punitorio' => 'interés punitorio',
         ]);
 
         if (($data['entrega_inicial'] ?? 0) >= $data['precio_total']) {
@@ -256,6 +261,7 @@ class VentaController extends Controller
             'mora_tasa' => $data['mora_tasa'] ?? 0,
             'mora_dias_gracia' => $data['mora_dias_gracia'] ?? 0,
             'mora_tope' => $data['mora_tope'] ?? null,
+            'mora_punitorio' => $data['mora_punitorio'] ?? 0,
         ];
     }
 }

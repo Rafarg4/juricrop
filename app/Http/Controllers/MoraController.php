@@ -27,10 +27,12 @@ class MoraController extends Controller
             'tasa' => ['required', 'numeric', 'min:0', 'max:100'],
             'gracia' => ['required', 'integer', 'min:0', 'max:365'],
             'tope' => ['nullable', 'numeric', 'gt:0', 'max:1000'],
+            'punitorio' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ], [], [
             'tasa' => 'tasa de mora mensual',
             'gracia' => 'días de gracia',
             'tope' => 'tope',
+            'punitorio' => 'interés punitorio',
         ]);
 
         Ajuste::guardar([
@@ -38,6 +40,7 @@ class MoraController extends Controller
             'mora_tasa_mensual' => $data['tasa'],
             'mora_dias_gracia' => $data['gracia'],
             'mora_tope' => $data['tope'] ?? null,
+            'mora_punitorio' => $data['punitorio'] ?? 0,
         ]);
         $mora->olvidarConfig();
 
@@ -47,6 +50,7 @@ class MoraController extends Controller
                 'mora_tasa' => $data['tasa'],
                 'mora_dias_gracia' => $data['gracia'],
                 'mora_tope' => $data['tope'] ?? null,
+                'mora_punitorio' => $data['punitorio'] ?? 0,
             ]);
             $mensaje .= " Se aplicaron a {$n} ".($n === 1 ? 'venta activa' : 'ventas activas').'.';
         }

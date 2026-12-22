@@ -65,6 +65,17 @@
                 </div>
             </div>
 
+            <div class="form-row-3">
+                <div class="field">
+                    <label for="punitorio">Interés punitorio</label>
+                    <div class="input-suffix">
+                        <input type="number" id="punitorio" name="punitorio" value="{{ old('punitorio', $num($config['punitorio'])) }}" min="0" max="100" step="0.01" @class(['is-invalid' => $errors->has('punitorio')])>
+                        <span>% del moratorio</span>
+                    </div>
+                    @error('punitorio')<div class="error"><x-icon name="alert-circle" :size="14" /> {{ $message }}</div>@else<div class="help">Se suma al interés moratorio. 0 = sin punitorio.</div>@enderror
+                </div>
+            </div>
+
             <div class="mora-ejemplo">
                 <x-icon name="calculator" :size="18" />
                 <div>
@@ -104,17 +115,20 @@
             function calc() {
                 var tasa = parseFloat($('tasa').value) || 0, gracia = parseInt($('gracia').value, 10) || 0,
                     tope = parseFloat($('tope').value) || 0, cuota = parseFloat($('ej-cuota').value) || 0,
+                    punitorio = parseFloat($('punitorio').value) || 0,
                     dias = parseInt($('ej-dias').value, 10) || 0;
                 var cobrables = Math.max(dias - gracia, 0);
                 var mora = cuota * tasa / 100 / 30 * cobrables;
                 var topado = tope > 0 && mora > cuota * tope / 100;
                 if (topado) mora = cuota * tope / 100;
-                $('ej-resultado').textContent = 'mora de ' + fmt(Math.round(mora * 100) / 100);
+                var pun = mora * punitorio / 100;
+                $('ej-resultado').textContent = 'recargo de ' + fmt(Math.round((mora + pun) * 100) / 100)
+                    + (punitorio > 0 ? ' (moratorio ' + fmt(Math.round(mora * 100) / 100) + ' + punitorio ' + fmt(Math.round(pun * 100) / 100) + ')' : '');
                 $('ej-detalle').textContent = cobrables === 0
                     ? 'Dentro de los días de gracia: no se cobra mora.'
                     : cobrables + ' días cobrables × ' + fmt(tasa / 30) + '% diario' + (topado ? ' (limitado por el tope de ' + fmt(tope) + '%)' : '');
             }
-            ['tasa', 'gracia', 'tope', 'ej-cuota', 'ej-dias'].forEach(function (id) { $(id).addEventListener('input', calc); });
+            ['tasa', 'gracia', 'tope', 'punitorio', 'ej-cuota', 'ej-dias'].forEach(function (id) { $(id).addEventListener('input', calc); });
             calc();
         })();
     </script>

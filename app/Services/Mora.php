@@ -15,7 +15,9 @@ use Illuminate\Support\Facades\DB;
  * - Tasa mensual de la venta, cobrada por día (tasa / 30 por cada día).
  * - Corre desde el vencimiento + días de gracia, sobre el saldo impago de la cuota
  *   (si hubo pagos parciales, cada tramo se calcula con el saldo que había en ese momento).
- * - Tope opcional: la mora total de una cuota no supera ese % del monto de la cuota.
+ * - Tope opcional: el interés moratorio de una cuota no supera ese % del monto de la cuota.
+ * - Interés punitorio: un % del moratorio (30% por defecto) que se suma al recargo.
+ *   "mora" es el recargo total (moratorio + punitorio); "punitorio" es la parte punitoria.
  * - Lo ya cobrado o condonado en pagos activos se descuenta; si se anula un pago, la mora vuelve.
  * - Interruptor general en los parámetros: si está apagado, no se calcula mora en ninguna venta.
  */
@@ -32,6 +34,7 @@ class Mora
                 'tasa' => (float) ($a['mora_tasa_mensual'] ?? 0),
                 'gracia' => (int) ($a['mora_dias_gracia'] ?? 0),
                 'tope' => isset($a['mora_tope']) && $a['mora_tope'] !== '' ? (float) $a['mora_tope'] : null,
+                'punitorio' => (float) ($a['mora_punitorio'] ?? 30),
             ];
         }
 
@@ -57,7 +60,8 @@ class Mora
      * Mora pendiente de cada cuota a una fecha.
      *
      * @param  Collection<int, Cuota>  $cuotas  (con la relación venta cargada o cargable)
-     * @return Collection<int, array{mora: float, dias: int}> indexado por id de cuota; solo cuotas con mora > 0
+     * @return Collection<int, array{mora: float, punitorio: float, dias: int}> indexado por id de cuota; solo cuotas con mora > 0
+     *         (mora = recargo total pendiente; punitorio = la parte punitoria incluida en mora)
      */
     public function calcular(Collection $cuotas, ?Carbon $fecha = null): Collection
     {
@@ -92,6 +96,7 @@ class Mora
             if ($mora > 0) {
                 $resultado->put($cuota->id, [
                     'mora' => $mora,
+                    'punitorio' => self::partePunitoria($mora, (float) $cuota->venta->mora_punitorio, $cuota->venta->decimales()),
                     'dias' => (int) $cuota->fecha_vencimiento->diffInDays($fecha),
                 ]);
             }
@@ -112,6 +117,12 @@ class Mora
     public function totalDeVenta(Venta $venta, ?Carbon $fecha = null): float
     {
         return round($this->deVenta($venta, $fecha)->sum('mora'), $venta->decimales());
+    }
+
+    /** Parte punitoria de un recargo total (moratorio + punitorio), dado el % punitorio de la venta. */
+    public static function partePunitoria(float $recargo, float $porcentaje, int $decimales = 2): float
+    {
+        return $porcentaje > 0 ? round($recargo * $porcentaje / (100 + $porcentaje), $decimales) : 0.0;
     }
 
     private function pendiente(Cuota $cuota, Collection $aplicaciones, Carbon $fecha): float
@@ -145,6 +156,9 @@ class Mora
         if ($venta->mora_tope !== null && (float) $venta->mora_tope > 0) {
             $devengada = min($devengada, (float) $cuota->monto * (float) $venta->mora_tope / 100);
         }
+
+        // Punitorio: un % del moratorio, que se suma al recargo.
+        $devengada *= 1 + (float) $venta->mora_punitorio / 100;
 
         return max(round(round($devengada, $dec) - $liquidada, $dec), 0);
     }
