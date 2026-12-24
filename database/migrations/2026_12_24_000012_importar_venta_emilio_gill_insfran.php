@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Migración de datos: carga la venta de Emilio Gill Insfran (Mz 8, Lote 8) desde la planilla,
+ * Migración de datos: carga la venta de Emilio Gill Insfran (Mz 9, Lote 8) desde la planilla,
  * para poder hacerlo desde Configuración > Sistema > Migraciones, sin terminal.
  * Si el lote ya tiene una venta (activa o cancelada) no hace nada.
  */
@@ -17,13 +17,13 @@ return new class extends Migration
             return;
         }
 
-        $yaCargada = DB::table('ventas')->whereIn('estado', ['activa', 'cancelada'])->where('manzana', '8')->where('lote', '8')->exists();
+        $yaCargada = DB::table('ventas')->whereIn('estado', ['activa', 'cancelada'])->where('manzana', '9')->where('lote', '8')->exists();
         if ($yaCargada) {
             return;
         }
 
         $codigo = Artisan::call('ventas:importar', [
-            'archivo' => database_path('migraciones/emilio-gill-insfran-mz8-lote8.json'),
+            'archivo' => database_path('migraciones/emilio-gill-insfran-mz9-lote8.json'),
         ]);
 
         if ($codigo !== 0) {
