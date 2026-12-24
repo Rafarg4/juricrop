@@ -106,10 +106,128 @@
         ir(pagina);
     });
 
-    // Confirmaciones de borrado
-    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            if (!window.confirm(form.getAttribute('data-confirm'))) e.preventDefault();
+    // Las confirmaciones (form[data-confirm]) las maneja el modal propio: partials/modal-confirmar.
+
+    // Aviso "Cargando…" en formularios y enlaces marcados con data-cargando (evita esperar sin saber si recarga o hacer doble clic).
+    function mostrarCargando(texto) {
+        var capa = document.getElementById('cargando');
+        if (!capa) {
+            capa = document.createElement('div');
+            capa.id = 'cargando';
+            capa.className = 'cargando';
+            capa.setAttribute('role', 'status');
+            capa.setAttribute('aria-live', 'polite');
+            capa.innerHTML = '<div class="cargando-barra"><span></span></div><div class="cargando-caja"><span class="cargando-puntos"><i></i><i></i><i></i></span><span class="cargando-texto"></span></div>';
+            document.body.appendChild(capa);
+        }
+        capa.querySelector('.cargando-texto').textContent = texto || 'Cargando…';
+        capa.classList.add('visible');
+    }
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (e.defaultPrevented || !form.hasAttribute('data-cargando')) return;
+        mostrarCargando(form.getAttribute('data-cargando'));
+        form.querySelectorAll('button[type="submit"]').forEach(function (b) { b.disabled = true; });
+    });
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest('a[data-cargando]');
+        if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target === '_blank') return;
+        mostrarCargando(a.getAttribute('data-cargando'));
+    });
+    // Al volver con el botón "atrás" el navegador puede mostrar la página guardada: se oculta el aviso.
+    window.addEventListener('pageshow', function () {
+        var capa = document.getElementById('cargando');
+        if (capa) capa.classList.remove('visible');
+        document.querySelectorAll('form[data-cargando] button[type="submit"]').forEach(function (b) { b.disabled = false; });
+    });
+
+    // "Cargando…" también al recargar la página o al ir a otra (enlaces, F5, atrás/adelante).
+    // No se muestra en descargas (exportar a Excel) ni en enlaces que abren otra pestaña.
+    var ultimoEnlace = null;
+    document.addEventListener('click', function (e) { ultimoEnlace = e.target.closest('a'); }, true);
+    window.addEventListener('beforeunload', function () {
+        var a = ultimoEnlace;
+        ultimoEnlace = null;
+        if (a && (a.hasAttribute('download') || /[?&]exportar=/.test(a.href) || a.target === '_blank' || /^(mailto|tel):/.test(a.href))) return;
+        var capa = document.getElementById('cargando');
+        if (capa && capa.classList.contains('visible')) return;
+        mostrarCargando('Cargando…');
+        setTimeout(function () { var c = document.getElementById('cargando'); if (c) c.classList.remove('visible'); }, 15000);
+    });
+
+    // Selects con búsqueda en vivo: <select data-buscable> se reemplaza por un campo donde se escribe y se filtra al instante.
+    function sinTildes(t) { return (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+    document.querySelectorAll('select[data-buscable]').forEach(function (select) {
+        if (select.disabled) return;
+        var opciones = Array.prototype.filter.call(select.options, function (o) { return o.value !== ''; });
+        var caja = document.createElement('div');
+        caja.className = 'buscable';
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.autocomplete = 'off';
+        input.placeholder = select.getAttribute('data-buscable') || 'Escribí para buscar…';
+        if (select.classList.contains('is-invalid')) input.classList.add('is-invalid');
+        var lista = document.createElement('ul');
+        lista.className = 'buscable-lista';
+        lista.hidden = true;
+        caja.appendChild(input);
+        caja.appendChild(lista);
+        select.parentNode.insertBefore(caja, select);
+        select.classList.add('buscable-oculto');
+        select.tabIndex = -1;
+        if (select.id) { input.id = select.id + '_buscar'; var lbl = document.querySelector('label[for="' + select.id + '"]'); if (lbl) lbl.htmlFor = input.id; }
+
+        var activo = -1, visibles = [];
+        function textoElegido() { var o = select.selectedOptions[0]; return o && o.value !== '' ? o.textContent.trim() : ''; }
+        input.value = textoElegido();
+
+        function pintar() {
+            var palabras = sinTildes(input.value).split(/\s+/).filter(Boolean);
+            visibles = opciones.filter(function (o) { var t = sinTildes(o.textContent); return palabras.every(function (p) { return t.indexOf(p) !== -1; }); }).slice(0, 50);
+            lista.innerHTML = '';
+            if (!visibles.length) {
+                var li = document.createElement('li');
+                li.className = 'vacio';
+                li.textContent = 'Sin resultados';
+                lista.appendChild(li);
+            }
+            visibles.forEach(function (o, i) {
+                var li = document.createElement('li');
+                li.textContent = o.textContent.trim();
+                li.dataset.i = i;
+                if (o.selected) li.classList.add('elegido');
+                lista.appendChild(li);
+            });
+            activo = visibles.length ? 0 : -1;
+            marcar();
+            lista.hidden = false;
+        }
+        function marcar() {
+            lista.querySelectorAll('li[data-i]').forEach(function (li) { li.classList.toggle('activo', +li.dataset.i === activo); });
+            var li = lista.querySelector('li.activo');
+            if (li) li.scrollIntoView({ block: 'nearest' });
+        }
+        function elegir(i) {
+            var o = visibles[i];
+            if (!o) return;
+            select.value = o.value;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            input.value = o.textContent.trim();
+            input.classList.remove('is-invalid');
+            lista.hidden = true;
+        }
+        input.addEventListener('focus', function () { input.select(); pintar(); });
+        input.addEventListener('input', pintar);
+        input.addEventListener('keydown', function (e) {
+            if (lista.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { pintar(); return; }
+            if (e.key === 'ArrowDown') { e.preventDefault(); activo = Math.min(activo + 1, visibles.length - 1); marcar(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); activo = Math.max(activo - 1, 0); marcar(); }
+            else if (e.key === 'Enter') { if (!lista.hidden) { e.preventDefault(); elegir(activo); } }
+            else if (e.key === 'Escape') { lista.hidden = true; input.value = textoElegido(); }
         });
+        lista.addEventListener('mousedown', function (e) { var li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); elegir(+li.dataset.i); } });
+        input.addEventListener('blur', function () { setTimeout(function () { lista.hidden = true; input.value = textoElegido(); }, 120); });
+        // Si el formulario se envía sin elegir, se marca el campo visible.
+        select.addEventListener('invalid', function () { input.classList.add('is-invalid'); input.focus(); });
     });
 })();

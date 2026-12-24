@@ -63,6 +63,7 @@ class DashboardController extends Controller
             ->where('cuotas.estado', '!=', Cuota::PAGADA)
             ->whereBetween('cuotas.fecha_vencimiento', [today(), $finMes])
             ->join('ventas', 'ventas.id', '=', 'cuotas.venta_id')
+            ->where('ventas.estado', '!=', 'liquidada')
             ->selectRaw('ventas.moneda, SUM(cuotas.monto - cuotas.monto_pagado) as total, COUNT(*) as cantidad')
             ->groupBy('ventas.moneda')
             ->get()

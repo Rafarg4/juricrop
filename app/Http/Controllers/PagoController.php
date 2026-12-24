@@ -56,6 +56,7 @@ class PagoController extends Controller
 
         $ventas = Venta::query()
             ->with('cliente')
+            ->where('estado', 'activa')
             ->whereHas('cuotas', fn ($q) => $q->where('estado', '!=', Cuota::PAGADA))
             ->withCount(['cuotas as cuotas_vencidas_count' => fn ($q) => $q->vencidas()])
             ->withSum(['cuotas as saldo_pendiente' => fn ($q) => $q->where('estado', '!=', Cuota::PAGADA)], DB::raw('monto - monto_pagado'))
@@ -77,6 +78,9 @@ class PagoController extends Controller
 
     public function create(Venta $venta): View|RedirectResponse
     {
+        if ($venta->estado === 'liquidada') {
+            return redirect()->route('ventas.show', $venta)->with('error', 'Esta venta está liquidada (de baja): no se pueden registrar pagos.');
+        }
         $venta->load('cliente');
         $pendientes = $venta->cuotas()->where('estado', '!=', Cuota::PAGADA)->get();
 
@@ -95,6 +99,10 @@ class PagoController extends Controller
 
     public function store(Request $request, Venta $venta): RedirectResponse
     {
+        if ($venta->estado === 'liquidada') {
+            return redirect()->route('ventas.show', $venta)->with('error', 'Esta venta está liquidada (de baja): no se pueden registrar pagos.');
+        }
+
         $data = $request->validate([
             'fecha' => ['required', 'date', 'before_or_equal:today'],
             'monto' => ['required', 'numeric', 'gt:0'],

@@ -56,6 +56,11 @@ class Venta extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function liquidaciones(): HasMany
+    {
+        return $this->hasMany(Liquidacion::class)->latest('fecha')->latest('id');
+    }
+
     public function cuotas(): HasMany
     {
         return $this->hasMany(Cuota::class)->orderBy('numero');
@@ -166,7 +171,7 @@ class Venta extends Model
      */
     public function actualizarEstado(): void
     {
-        if ($this->estado === 'anulada') {
+        if (in_array($this->estado, ['anulada', 'liquidada'], true)) {
             return;
         }
 
@@ -179,11 +184,11 @@ class Venta extends Model
         }
     }
 
-    /** al_dia | atrasada | finalizada (cancelada: todo pagado) | anulada — usa los *_count si vienen cargados. */
+    /** al_dia | atrasada | finalizada (cancelada: todo pagado) | anulada | liquidada (de baja por liquidación) — usa los *_count si vienen cargados. */
     public function situacion(): string
     {
-        if ($this->estado === 'anulada') {
-            return 'anulada';
+        if (in_array($this->estado, ['anulada', 'liquidada'], true)) {
+            return $this->estado;
         }
         if ($this->estado === 'cancelada') {
             return 'finalizada';

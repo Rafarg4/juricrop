@@ -9,7 +9,7 @@
     $porcentaje = $cuotas->count() ? round($pagadas / $cuotas->count() * 100) : 0;
     $superficie = $venta->superficie ? rtrim(rtrim(number_format($venta->superficie, 2, ',', '.'), '0'), ',').' m²' : '—';
     $situacion = $venta->situacion();
-    $situacionTxt = ['al_dia' => 'Al día', 'atrasada' => 'Con atraso', 'finalizada' => 'Cancelada', 'anulada' => 'Anulada'][$situacion];
+    $situacionTxt = ['al_dia' => 'Al día', 'atrasada' => 'Con atraso', 'finalizada' => 'Cancelada', 'anulada' => 'Anulada', 'liquidada' => 'Liquidada'][$situacion];
     $totalAPagar = (float) $venta->entrega_inicial + $venta->totalEnCuotas();
     $cobrado = (float) $venta->entrega_inicial + $pagado;
 @endphp

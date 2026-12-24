@@ -6,6 +6,7 @@ use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\CobroJuridicoController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmpresaController;
+use App\Http\Controllers\LiquidacionController;
 use App\Http\Controllers\LoteamientoController;
 use App\Http\Controllers\MoraController;
 use App\Http\Controllers\PagoController;
@@ -69,6 +70,12 @@ Route::middleware('auth')->group(function () {
             Route::post('ventas/{venta}/pagos', [PagoController::class, 'store'])->name('pagos.store');
             Route::get('pagos/{pago}/recibo', [PagoController::class, 'recibo'])->name('pagos.recibo');
             Route::post('pagos/{pago}/anular', [PagoController::class, 'anular'])->name('pagos.anular');
+
+            // Liquidación de ventas por decaimiento de plazos (baja y refinanciación).
+            Route::get('liquidaciones/buscar-ventas', [LiquidacionController::class, 'buscar'])->name('liquidaciones.buscar');
+            Route::resource('liquidaciones', LiquidacionController::class)->parameters(['liquidaciones' => 'liquidacion'])->only(['index', 'create', 'store', 'show']);
+            Route::delete('liquidaciones/{liquidacion}', [LiquidacionController::class, 'destroy'])->name('liquidaciones.destroy')->middleware('editar');
+            Route::get('liquidaciones/{liquidacion}/imprimir', [LiquidacionController::class, 'imprimir'])->name('liquidaciones.imprimir');
         });
 
         // Módulos de Los Olivos.

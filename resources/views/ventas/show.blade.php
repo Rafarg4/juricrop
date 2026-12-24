@@ -27,7 +27,8 @@
             @if (auth()->user()->puedeEditar())
                 <a href="{{ route('ventas.edit', $venta) }}" class="btn"><x-icon name="pencil" :size="16" /> Editar</a>
             @endif
-            @if ($proxima)
+            @if ($proxima && $venta->estado === 'activa')
+                <a href="{{ route('liquidaciones.create', ['venta' => $venta->id]) }}" class="btn" data-cargando="Cargando la liquidación…"><x-icon name="scale" :size="16" /> Liquidar</a>
                 <a href="{{ route('pagos.create', $venta) }}" class="btn btn-primary"><x-icon name="dollar" :size="16" /> Registrar pago</a>
             @endif
             @if ($pagos->isEmpty() && auth()->user()->puedeEditar())
@@ -38,6 +39,14 @@
             @endif
         </div>
     </div>
+
+    @if ($venta->estado === 'liquidada' && ($liq = $venta->liquidaciones()->first()))
+        <div class="alert alert-warning no-print">
+            <x-icon name="scale" />
+            <div>Venta <strong>liquidada</strong> (de baja) el {{ $liq->fecha->format('d/m/Y') }}: saldo total {{ $liq->dinero($liq->saldo_total) }}. Ya no se registran pagos en esta venta.</div>
+            <a href="{{ route('liquidaciones.show', $liq) }}" class="recibo-link">Ver liquidación N° {{ $liq->numero() }} →</a>
+        </div>
+    @endif
 
     @if (session('recibo'))
         <div class="alert alert-success no-print">

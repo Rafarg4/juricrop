@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cliente;
+use App\Models\Liquidacion;
 use App\Models\Cuota;
 use App\Models\Venta;
 use App\Services\Mora;
@@ -60,11 +61,17 @@ class VentaController extends Controller
     public function create(Request $request, Mora $mora): View
     {
         $config = $mora->config();
+        $liq = $request->integer('refinancia') ? Liquidacion::with('venta')->find($request->integer('refinancia')) : null;
 
         return view('ventas.form', [
             'venta' => new Venta([
-                'cliente_id' => $request->integer('cliente') ?: null,
-                'moneda' => 'USD',
+                'cliente_id' => $liq?->venta->cliente_id ?? ($request->integer('cliente') ?: null),
+                'lote' => $liq?->venta->lote,
+                'manzana' => $liq?->venta->manzana,
+                'superficie' => $liq?->venta->superficie,
+                'precio_total' => $liq?->saldo_total,
+                'observaciones' => $liq ? "Refinanciación de la liquidación N° {$liq->numero()} del {$liq->fecha->format('d/m/Y')} (saldo total {$liq->dinero($liq->saldo_total)})." : null,
+                'moneda' => $liq?->moneda ?? 'USD',
                 'fecha_venta' => today(),
                 'fecha_primer_vencimiento' => today()->addMonthNoOverflow(),
                 'tasa_interes' => 0,

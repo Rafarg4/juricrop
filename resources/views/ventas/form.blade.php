@@ -42,7 +42,7 @@
                         <h3 class="form-section-title"><span class="icon-chip sm sky"><x-icon name="contact" :size="16" /></span> Cliente</h3>
                         <div class="field">
                             <label for="cliente_id">Cliente</label>
-                            <select id="cliente_id" name="cliente_id" required @disabled($bloqueada) @class(['is-invalid' => $err('cliente_id')])>
+                            <select id="cliente_id" name="cliente_id" data-buscable="Escribí el nombre, apellido o documento…" required @disabled($bloqueada) @class(['is-invalid' => $err('cliente_id')])>
                                 <option value="">Selecciona un cliente…</option>
                                 @foreach ($clientes as $c)
                                     <option value="{{ $c->id }}" @selected($val('cliente_id') == $c->id)>{{ $c->apellido }}, {{ $c->nombre }} — Doc. {{ $c->documento }}</option>

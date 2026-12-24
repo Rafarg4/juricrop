@@ -76,6 +76,9 @@
             <a href="{{ route('pagos.index') }}" @class(['nav-link', 'active' => request()->routeIs('pagos.index', 'pagos.recibo')])>
                 <x-icon name="dollar" /> Pagos
             </a>
+            <a href="{{ route('liquidaciones.index') }}" @class(['nav-link', 'active' => request()->routeIs('liquidaciones.*')])>
+                <x-icon name="scale" /> Liquidación
+            </a>
             <a href="{{ route('reportes.index') }}" @class(['nav-link', 'active' => request()->routeIs('reportes.*')])>
                 <x-icon name="chart" /> Reportes
             </a>
@@ -197,6 +200,7 @@
     </div>
 </div>
 <script src="{{ asset('js/admin.js') }}?v={{ filemtime(public_path('js/admin.js')) }}" defer></script>
+@include('partials.modal-confirmar')
 @if ($authUser->isAdmin())
     @include('partials.modal-anular')
 @endif

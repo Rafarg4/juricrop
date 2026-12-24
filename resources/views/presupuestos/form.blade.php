@@ -33,7 +33,7 @@
             <div class="form-row">
                 <div class="field">
                     <label for="cliente_id">Cliente</label>
-                    <select id="cliente_id" name="cliente_id" required @class(['is-invalid' => $errors->has('cliente_id')])>
+                    <select id="cliente_id" name="cliente_id" data-buscable="Escribí el nombre, apellido o documento…" required @class(['is-invalid' => $errors->has('cliente_id')])>
                         <option value="">— Elegí un cliente —</option>
                         @foreach ($clientes as $c)
                             <option value="{{ $c->id }}" @selected((int) $f('cliente_id') === $c->id)>{{ $c->apellido }}, {{ $c->nombre }} · {{ $c->documento }}</option>

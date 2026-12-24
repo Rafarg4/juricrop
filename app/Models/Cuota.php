@@ -46,7 +46,8 @@ class Cuota extends Model
     /** Cuotas no pagadas cuyo vencimiento ya pasó. */
     public function scopeVencidas(Builder $query): void
     {
-        $query->where('cuotas.estado', '!=', self::PAGADA)->whereDate('cuotas.fecha_vencimiento', '<', today());
+        $query->where('cuotas.estado', '!=', self::PAGADA)->whereDate('cuotas.fecha_vencimiento', '<', today())
+            ->whereNotIn('cuotas.venta_id', Venta::select('id')->where('estado', 'liquidada'));
     }
 
     public function esRefuerzo(): bool
