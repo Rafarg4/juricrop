@@ -1,0 +1,51 @@
+{
+    "origen": "MARCOS SEVILLA.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "15",
+        "nombre": "Marcos Rodrigo",
+        "apellido": "Sevilla Britos"
+    },
+    "venta": {
+        "lote": "16",
+        "manzana": "7",
+        "superficie": 1000,
+        "fecha_venta": "2024-05-05",
+        "fecha_entrega": "2024-09-17",
+        "moneda": "USD",
+        "precio_total": 38004,
+        "entrega_inicial": 6000,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 36,
+        "monto_cuota": 889,
+        "fecha_primer_vencimiento": "2024-06-05",
+        "observaciones": "Migrada de planilla (PDF). Financiado: entrega inicial USD 6.000 pagada el 17/09/2024 + 36 cuotas de USD 889 (precio estimado USD 38.004). Pagarés: cuotas 1 a 5 y 7 a 9 entregados (26/08 y 17/10/2024), 26 a 29 entregados el 26/11; el resto pendientes. Documento del cliente pendiente (cargado como 15). Fecha de venta estimada."
+    },
+    "pagos": [
+        { "fecha": "2024-09-17", "medio": "transferencia", "banco": "Zeta", "comprobante": "240917693773", "cuotas": [ { "cuota": 1, "monto": 889 }, { "cuota": 2, "monto": 889 }, { "cuota": 3, "monto": 889 } ] },
+        { "cuota": 4,  "fecha": "2024-09-10", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "6805294" },
+        { "cuota": 5,  "fecha": "2024-10-02", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "241002791822", "observacion": "Cotización 7.730 (planilla)." },
+        { "cuota": 6,  "fecha": "2024-11-06", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "2411061472162" },
+        { "cuota": 7,  "fecha": "2024-12-09", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "241209846461" },
+        { "cuota": 8,  "fecha": "2025-01-06", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "115025504", "observacion": "En la planilla la fecha figura 6/1/2024." },
+        { "cuota": 9,  "fecha": "2025-02-11", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "250211988028" },
+        { "cuota": 10, "fecha": "2025-03-06", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "250306436617" },
+        { "cuota": 11, "fecha": "2025-03-13", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "25031259754" },
+        { "cuota": 12, "fecha": "2025-04-21", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "250421158672" },
+        { "cuota": 13, "fecha": "2025-05-20", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "230520242654" },
+        { "cuota": 14, "fecha": "2025-06-13", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "14270019474202" },
+        { "cuota": 15, "fecha": "2025-07-27", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "250728457447" },
+        { "cuota": 16, "fecha": "2025-08-12", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "250807494458" },
+        { "cuota": 17, "fecha": "2025-09-11", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "250901586742" },
+        { "cuota": 18, "fecha": "2025-09-18", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "250918651499" },
+        { "cuota": 19, "fecha": "2025-10-14", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "251014753951", "observacion": "Recibo N° 101 (planilla). En la planilla la fecha figura 14/11/2025; se tomó la del comprobante." },
+        { "cuota": 20, "fecha": "2025-11-27", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "251127941283", "observacion": "Recibo N° 107 (planilla)." },
+        { "cuota": 21, "fecha": "2026-01-19", "monto": 889, "medio": "transferencia", "banco": "Zeta" },
+        { "cuota": 22, "fecha": "2026-02-18", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "260218346846", "observacion": "Recibo N° 115 (planilla)." },
+        { "cuota": 23, "fecha": "2026-04-06", "monto": 889, "medio": "transferencia", "banco": "Atlas", "comprobante": "260406589853", "observacion": "Recibo N° 121 (planilla)." },
+        { "cuota": 24, "fecha": "2026-04-29", "monto": 889, "medio": "transferencia", "banco": "Atlas", "comprobante": "260427708366", "observacion": "Recibo N° 123 (planilla)." },
+        { "cuota": 25, "fecha": "2026-07-01", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "195127897", "observacion": "Recibo N° 131 (planilla)." },
+        { "cuota": 26, "fecha": "2026-07-30", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "217048244", "observacion": "Recibo N° 137 (planilla)." },
+        { "fecha": "2026-09-29", "medio": "transferencia", "banco": "Zeta", "comprobante": "235091234", "observacion": "Recibo N° 144 (planilla).", "cuotas": [ { "cuota": 27, "monto": 889 }, { "cuota": 28, "monto": 889 } ] },
+        { "cuota": 29, "fecha": "2026-10-20", "monto": 889, "medio": "transferencia", "banco": "Zeta", "comprobante": "242001738", "observacion": "Recibo N° 147 (planilla)." }
+    ]
+}
