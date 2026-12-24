@@ -1,0 +1,33 @@
+{
+    "origen": "OSCAR VELAZQUEZ.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "16",
+        "nombre": "Oscar Franco",
+        "apellido": "Velazquez"
+    },
+    "venta": {
+        "lote": "31",
+        "manzana": "9",
+        "superficie": 800,
+        "fecha_venta": "2024-02-21",
+        "fecha_entrega": "2024-02-21",
+        "moneda": "USD",
+        "precio_total": 27630,
+        "entrega_inicial": 2763,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 9,
+        "monto_cuota": 2763,
+        "fecha_primer_vencimiento": "2024-03-15",
+        "observaciones": "Migrada de planilla (PDF). Financiado: entrega inicial USD 2.763 pagada el 21/02/2024 + 9 cuotas de USD 2.763 (precio estimado USD 27.630). Cuota 8 pagada en dos partes según el detalle de la planilla: USD 1.155 el 15/11/2024 y USD 1.608 el 22/01/2025. Los comprobantes de las cuotas 5 y 6 (6963431 y 240827661294) son los mismos que figuran en la planilla de Emilio Gill Insfran (Mz 9 lote 3). Pagarés de todas las cuotas: pendientes. Documento del cliente pendiente (cargado como 16). Fecha de venta estimada (fecha de la entrega)."
+    },
+    "pagos": [
+        { "cuota": 1, "fecha": "2024-03-22", "monto": 2763, "medio": "efectivo", "observacion": "Entregado al Dr. (planilla)." },
+        { "cuota": 2, "fecha": "2024-05-09", "monto": 2763, "medio": "transferencia", "banco": "Zeta", "observacion": "Sin comprobante (planilla)." },
+        { "cuota": 3, "fecha": "2024-06-07", "monto": 2763, "medio": "transferencia", "banco": "Zeta", "comprobante": "1318591" },
+        { "cuota": 4, "fecha": "2024-07-12", "monto": 2763, "medio": "transferencia", "banco": "Zeta", "comprobante": "4179707" },
+        { "cuota": 5, "fecha": "2024-08-13", "monto": 2763, "medio": "transferencia", "banco": "Zeta", "comprobante": "6963431" },
+        { "cuota": 6, "fecha": "2024-08-27", "monto": 2763, "medio": "transferencia", "banco": "Zeta", "comprobante": "240827661294" },
+        { "fecha": "2024-11-15", "medio": "transferencia", "banco": "Zeta", "comprobante": "241115796458", "observacion": "Planilla: USD 3.878,82 + 39,18 = 3.918 (cuota setiembre + parcial octubre).", "cuotas": [ { "cuota": 7, "monto": 2763 }, { "cuota": 8, "monto": 1155 } ] },
+        { "fecha": "2025-01-22", "medio": "transferencia", "banco": "Atlas", "observacion": "Planilla: saldo octubre 1.608 + cuota noviembre 2.763 = 4.371.", "cuotas": [ { "cuota": 8, "monto": 1608 }, { "cuota": 9, "monto": 2763 } ] }
+    ]
+}
