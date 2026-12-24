@@ -1,0 +1,26 @@
+{
+    "origen": "TOMASZ KRYZYSZTOF.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "18",
+        "nombre": "Tomasz Krzysztof",
+        "apellido": "Stogowski"
+    },
+    "venta": {
+        "lote": "21",
+        "manzana": "9",
+        "superficie": 800,
+        "fecha_venta": "2024-04-19",
+        "fecha_entrega": "2024-04-19",
+        "moneda": "USD",
+        "precio_total": 26400,
+        "entrega_inicial": 2640,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 1,
+        "monto_cuota": 23760,
+        "fecha_primer_vencimiento": "2024-07-31",
+        "observaciones": "Migrada de planilla (PDF). Lote USD 26.400: entrega inicial USD 2.640 pagada el 19/04/2024 + saldo de USD 23.760 al 31/07 (año no indicado; se tomó 2024). Pagó USD 20.000 el 09/08/2024; según la planilla queda un saldo de USD 3.760. Obs. de la planilla: YA ESTÁ TITULADO EN FECHA 26 DE JULIO 2024. Documento del cliente pendiente (cargado como 18). Fecha de venta estimada (fecha de la entrega)."
+    },
+    "pagos": [
+        { "fecha": "2024-08-09", "medio": "transferencia", "cuota": 1, "monto": 20000, "observacion": "Entregado USD 20.000 (planilla; medio de pago no indicado). Saldo USD 3.760." }
+    ]
+}

@@ -1,0 +1,37 @@
+{
+    "origen": "ROLAND SOLINGER.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "17",
+        "nombre": "Roland Michel",
+        "apellido": "Solinger Gamarra"
+    },
+    "venta": {
+        "lote": "7",
+        "manzana": "8",
+        "superficie": 800,
+        "fecha_venta": "2024-05-05",
+        "moneda": "USD",
+        "precio_total": 44679,
+        "entrega_inicial": 999,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 96,
+        "monto_cuota": 455,
+        "fecha_primer_vencimiento": "2024-06-05",
+        "observaciones": "Migrada de planilla (PDF). Financiado: entrega inicial USD 999 (mayo 2024) + 96 cuotas de USD 455 (precio estimado USD 44.679). Cuotas 4 a 8 pagadas en partes (pagos en guaraníes convertidos a la cotización del día), según el detalle de la planilla. La cuota 8 figura pagada, pero el pago del 16/12/2024 fue de USD 421: los USD 34 restantes se aplicaron con el pago del 09/12/2025; confirmar. En la planilla las cuotas 20 a 30 figuran \"con intereses\" (USD 515,10 a 458,71): no se cargaron, el sistema calcula su propia mora. Las cuotas 95 y 96 figuran con vencimiento en 2034; se tomó 2032 (sigue la secuencia mensual). Pagarés de todas las cuotas: pendientes. Documento del cliente pendiente (cargado como 17). Fecha de venta estimada."
+    },
+    "pagos": [
+        { "fecha": "2024-06-05", "medio": "transferencia", "banco": "Zeta", "comprobante": "1126827", "cuotas": [ { "cuota": 1, "monto": 455 }, { "cuota": 2, "monto": 455 }, { "cuota": 3, "monto": 455 } ] },
+        { "fecha": "2024-07-24", "medio": "efectivo", "cuota": 4, "monto": 436, "observacion": "Efectivo en oficina, trajo Fabián. Quedó saldo de USD 19." },
+        { "fecha": "2024-08-19", "medio": "transferencia", "banco": "Atlas", "observacion": "Transferencia de Fabián, USD 427 (cotización 7.625): saldo de la cuota 4 + parcial de la cuota 5 (408).", "cuotas": [ { "cuota": 4, "monto": 19 }, { "cuota": 5, "monto": 408 } ] },
+        { "fecha": "2024-09-26", "medio": "efectivo", "observacion": "Efectivo en oficina, trajo Fabián, USD 422 (cotización 7.720): saldo de la cuota 5 (47) + parcial de la cuota 6 (375).", "cuotas": [ { "cuota": 5, "monto": 47 }, { "cuota": 6, "monto": 375 } ] },
+        { "fecha": "2024-10-25", "medio": "transferencia", "banco": "Atlas", "observacion": "Transferencia de Fabián, USD 422 (cotización 7.720): saldo de la cuota 6 (80) + parcial de la cuota 7 (342).", "cuotas": [ { "cuota": 6, "monto": 80 }, { "cuota": 7, "monto": 342 } ] },
+        { "fecha": "2024-11-05", "medio": "transferencia", "banco": "Zeta", "comprobante": "777910", "cuota": 7, "monto": 113, "observacion": "Saldo de la cuota 7 (monto según el detalle de la planilla)." },
+        { "fecha": "2024-12-16", "medio": "efectivo", "cuota": 8, "monto": 421, "observacion": "Efectivo en oficina, trajo Fabián: Gs. 3.262.000 a cotización 7.740 = USD 421." },
+        { "fecha": "2025-12-09", "medio": "transferencia", "banco": "Atlas", "comprobante": "2512090001651660", "observacion": "Cuotas 9 a 19. Incluye USD 34 aplicados al saldo de la cuota 8 (estimado; la planilla la da como pagada).", "cuotas": [
+            { "cuota": 8, "monto": 34 },
+            { "cuota": 9, "monto": 455 }, { "cuota": 10, "monto": 455 }, { "cuota": 11, "monto": 455 }, { "cuota": 12, "monto": 455 },
+            { "cuota": 13, "monto": 455 }, { "cuota": 14, "monto": 455 }, { "cuota": 15, "monto": 455 }, { "cuota": 16, "monto": 455 },
+            { "cuota": 17, "monto": 455 }, { "cuota": 18, "monto": 455 }, { "cuota": 19, "monto": 455 }
+        ] }
+    ]
+}
