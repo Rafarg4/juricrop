@@ -1,0 +1,27 @@
+{
+    "origen": "ANDRZEJ BOGUSLAW.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "7",
+        "nombre": "Andrzej Boguslaw",
+        "apellido": "Szymanski"
+    },
+    "venta": {
+        "lote": "20",
+        "manzana": "9",
+        "superficie": 800,
+        "fecha_venta": "2024-07-01",
+        "moneda": "USD",
+        "precio_total": 26400,
+        "entrega_inicial": 2640,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 1,
+        "monto_cuota": 23760,
+        "fecha_primer_vencimiento": "2024-07-31",
+        "observaciones": "Migrada de planilla (PDF). Lote USD 26.400 (precio estimado: entrega USD 2.640 + saldo USD 23.760 de la planilla). Entrega inicial USD 2.640: en la planilla figura \"VER SI PAGÓ\"; se cargó como pagada porque el lote ya está titulado; confirmar. Saldo en una cuota de USD 23.760 al 31/07/2024 (en el encabezado figura \"saldo 23.730\"). Pagado USD 23.725 por transferencias; quedan USD 35 pendientes según la planilla. Obs. de la planilla: YA ESTÁ TITULADO. Comisión de Gs. 878.955 no cargada. Documento del cliente pendiente (cargado como 7). Fecha de venta estimada (primer pago)."
+    },
+    "pagos": [
+        { "fecha": "2024-07-01", "medio": "transferencia", "observacion": "Transferencia de USD 3.975 (Gs. 29.335.500 según la planilla).", "cuota": 1, "monto": 3975 },
+        { "fecha": "2024-07-08", "medio": "transferencia", "observacion": "Transferencia de USD 9.875 (Gs. 72.877.500 según la planilla).", "cuota": 1, "monto": 9875 },
+        { "fecha": "2024-07-16", "medio": "transferencia", "observacion": "Transferencia de USD 9.875 (Gs. 73.075.000 según la planilla).", "cuota": 1, "monto": 9875 }
+    ]
+}

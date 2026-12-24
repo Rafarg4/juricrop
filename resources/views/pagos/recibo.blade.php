@@ -119,19 +119,19 @@
         @if ((float) $c->pivot->mora > 0)
             @php $pun = (float) $c->pivot->punitorio; @endphp
             <div class="item">
-                <span>{{ $pun > 0 ? 'Int. moratorio' : 'Mora' }} cuota {{ $c->numero }}<br><span class="small">Atraso desde {{ $c->fecha_vencimiento->format('d/m/Y') }}</span></span>
+                <span>{{ $pun > 0 ? 'Int. moratorio' : 'Mora' }} {{ $c->esRefuerzo() ? $c->etiqueta() : 'cuota '.$c->orden }}<br><span class="small">Atraso desde {{ $c->fecha_vencimiento->format('d/m/Y') }}</span></span>
                 <span class="num">{{ $m((float) $c->pivot->mora - $pun) }}</span>
             </div>
             @if ($pun > 0)
                 <div class="item">
-                    <span>Int. punitorio cuota {{ $c->numero }}</span>
+                    <span>Int. punitorio {{ $c->esRefuerzo() ? $c->etiqueta() : 'cuota '.$c->orden }}</span>
                     <span class="num">{{ $m($pun) }}</span>
                 </div>
             @endif
         @endif
         @if ((float) $c->pivot->monto > 0)
             <div class="item">
-                <span>Cuota {{ $c->numero }}/{{ $venta->cantidad_cuotas }}{{ $parcial ? ' (parcial)' : '' }}<br><span class="small">Vto. {{ $c->fecha_vencimiento->format('d/m/Y') }}</span></span>
+                <span>{{ $c->esRefuerzo() ? ucfirst($c->etiqueta()) : 'Cuota '.$c->orden.'/'.$venta->cantidad_cuotas }}{{ $parcial ? ' (parcial)' : '' }}<br><span class="small">Vto. {{ $c->fecha_vencimiento->format('d/m/Y') }}</span></span>
                 <span class="num">{{ $m($c->pivot->monto) }}</span>
             </div>
         @endif

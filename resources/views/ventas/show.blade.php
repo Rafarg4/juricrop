@@ -114,7 +114,8 @@
                 <div><div class="k">Forma de pago</div><div class="v">Financiado · {{ \App\Support\Moneda::LISTA[$venta->moneda]['nombre'] ?? $venta->moneda }}</div></div>
                 <div><div class="k">Entrega inicial</div><div class="v">{{ $venta->dinero($venta->entrega_inicial) }}{{ $venta->fecha_entrega ? ' · '.$venta->fecha_entrega->format('d/m/Y') : '' }}</div></div>
                 <div><div class="k">Cuotas</div><div class="v">{{ $venta->cantidad_cuotas }} × {{ $venta->dinero($venta->monto_cuota) }}</div></div>
-                <div><div class="k">Tasa de interés</div><div class="v">{{ (float) $venta->tasa_interes > 0 ? rtrim(rtrim(number_format($venta->tasa_interes, 3, ',', '.'), '0'), ',').'% anual' : 'Sin interés' }}</div></div>
+                <div><div class="k">Tasa de interés</div><div class="v">{{ $venta->textoInteres() }}</div></div>
+                @if ($venta->tieneRefuerzos())<div><div class="k">Refuerzos</div><div class="v">{{ $venta->condicionesRefuerzos() }}</div></div>@endif
                 <div><div class="k">Monto financiado</div><div class="v">{{ $venta->dinero($venta->monto_financiado) }}</div></div>
                 <div><div class="k">Total intereses</div><div class="v">{{ $venta->dinero($venta->total_intereses) }}</div></div>
                 <div><div class="k">Mora por atraso</div><div class="v">{{ $venta->condicionesMora() ?? 'No cobra mora' }}</div></div>
@@ -189,17 +190,17 @@
                 <thead>
                 <tr>
                     <th>N°</th><th>Vencimiento</th>
-                    @if ((float) $venta->tasa_interes > 0)<th class="num">Capital</th><th class="num">Interés</th>@endif
+                    @if ($venta->tieneInteres())<th class="num">Capital</th><th class="num">Interés</th>@endif
                     <th class="num">Cuota</th><th class="num">Pagado</th><th class="num">Saldo</th><th>Estado</th><th>Fecha pago</th>
                 </tr>
                 </thead>
                 <tbody>
                 @foreach ($cuotas as $c)
                     @php $estado = $c->estadoVisible(); @endphp
-                    <tr @class(['row-vencida' => $estado === 'vencida', 'row-pagada' => $estado === 'pagada']) @if ($proxima && $c->id === $proxima->id) data-actual @endif>
-                        <td><strong>{{ $c->numero }}</strong></td>
+                    <tr @class(['row-vencida' => $estado === 'vencida', 'row-pagada' => $estado === 'pagada', 'row-refuerzo' => $c->esRefuerzo()]) @if ($proxima && $c->id === $proxima->id) data-actual @endif>
+                        <td><strong>{{ $c->etiquetaCorta() }}</strong></td>
                         <td>{{ $c->fecha_vencimiento->format('d/m/Y') }}</td>
-                        @if ((float) $venta->tasa_interes > 0)
+                        @if ($venta->tieneInteres())
                             <td class="num">{{ $venta->dinero($c->capital, false) }}</td>
                             <td class="num">{{ $venta->dinero($c->interes, false) }}</td>
                         @endif
@@ -221,7 +222,7 @@
                 <tfoot>
                 <tr>
                     <td colspan="2"><strong>Totales</strong></td>
-                    @if ((float) $venta->tasa_interes > 0)
+                    @if ($venta->tieneInteres())
                         <td class="num"><strong>{{ $venta->dinero($cuotas->sum('capital'), false) }}</strong></td>
                         <td class="num"><strong>{{ $venta->dinero($cuotas->sum('interes'), false) }}</strong></td>
                     @endif

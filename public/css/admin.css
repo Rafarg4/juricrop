@@ -555,6 +555,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .table-sm th, .table-sm td { padding: 7px 14px; font-size: 13px; }
 tr.row-vencida td { background: #fff7f8; }
 tr.row-pagada td { color: var(--text-2); }
+tr.row-refuerzo td:first-child strong { color: var(--primary, #4f46e5); }
+tr.row-refuerzo:not(.row-vencida) td { background: rgba(79, 70, 229, .04); }
 
 .venta-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
 .venta-side { position: sticky; top: 66px; }

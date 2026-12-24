@@ -1,0 +1,39 @@
+{
+    "origen": "JORGE CENTURION.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "13",
+        "nombre": "Jorge Maria",
+        "apellido": "Centurion Fernandez"
+    },
+    "venta": {
+        "lote": "2",
+        "manzana": "8",
+        "superficie": 800,
+        "fecha_venta": "2024-01-14",
+        "moneda": "USD",
+        "precio_total": 44679,
+        "entrega_inicial": 999,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 96,
+        "monto_cuota": 455,
+        "fecha_primer_vencimiento": "2024-02-14",
+        "observaciones": "Migrada de planilla (PDF). Financiado: entrega inicial USD 999 + 96 cuotas de USD 455 (precio estimado sumando la planilla, USD 44.679). Todos los pagos en efectivo en la oficina. Algunos pagos cubrieron cuotas en partes sin indicar el monto de cada parte (13/11/2024 y 13/01/2025; 16/05/2025, 26/08/2025, 28/08/2025 y 20/01/2026): se repartieron de forma estimada respetando las fechas y el total pagado (USD 16.420). El 12/03/2025 pagó USD 1.000 (375 resto de febrero + 455 marzo + 170 parcial abril), según la planilla. El 15/12/2026 dejó USD 40 a favor, cargados como pago parcial de la cuota 37. El 13/11/2024 entregó billetes de USD 500 manchados (\"cambiar\"). Pagarés de las cuotas 1 a 10 entregados. Documento del cliente pendiente (cargado como 13). Fecha de venta estimada."
+    },
+    "pagos": [
+        { "fecha": "2024-03-05", "medio": "efectivo", "observacion": "Pagarés entregados.", "cuotas": [ { "cuota": 1, "monto": 455 }, { "cuota": 2, "monto": 455 } ] },
+        { "fecha": "2024-04-09", "medio": "efectivo", "observacion": "Pagarés entregados 09/04/2024.", "cuotas": [ { "cuota": 3, "monto": 455 }, { "cuota": 4, "monto": 455 } ] },
+        { "fecha": "2024-06-11", "medio": "efectivo", "cuota": 5, "monto": 455, "observacion": "Pagaré entregado 26/08/2024." },
+        { "fecha": "2024-07-11", "medio": "efectivo", "cuota": 6, "monto": 455, "observacion": "Pagaré entregado 26/08/2024." },
+        { "fecha": "2024-08-26", "medio": "efectivo", "observacion": "Pagarés entregados 13/11/2024.", "cuotas": [ { "cuota": 7, "monto": 455 }, { "cuota": 8, "monto": 455 } ] },
+        { "fecha": "2024-11-13", "medio": "efectivo", "observacion": "Monto estimado (la planilla no lo indica). Entregó billetes de USD 500 manchados: \"cambiar\". Pagarés 9 y 10 entregados.", "cuotas": [ { "cuota": 9, "monto": 455 }, { "cuota": 10, "monto": 455 }, { "cuota": 11, "monto": 90 } ] },
+        { "fecha": "2025-01-13", "medio": "efectivo", "observacion": "Monto estimado (la planilla no lo indica).", "cuotas": [ { "cuota": 11, "monto": 365 }, { "cuota": 12, "monto": 455 } ] },
+        { "fecha": "2025-02-12", "medio": "efectivo", "observacion": "Monto estimado (la planilla no lo indica).", "cuota": 13, "monto": 80 },
+        { "fecha": "2025-03-12", "medio": "efectivo", "observacion": "Planilla: 375 pago febrero + 455 pago marzo + 170 parcial abril = USD 1.000.", "cuotas": [ { "cuota": 13, "monto": 375 }, { "cuota": 14, "monto": 455 }, { "cuota": 15, "monto": 170 } ] },
+        { "fecha": "2025-05-16", "medio": "efectivo", "observacion": "Monto estimado (la planilla no lo indica).", "cuotas": [ { "cuota": 15, "monto": 285 }, { "cuota": 16, "monto": 455 }, { "cuota": 17, "monto": 455 }, { "cuota": 18, "monto": 305 } ] },
+        { "fecha": "2025-08-26", "medio": "efectivo", "observacion": "Monto estimado (la planilla no lo indica).", "cuota": 18, "monto": 150 },
+        { "fecha": "2025-08-28", "medio": "efectivo", "observacion": "Monto estimado (la planilla no lo indica).", "cuotas": [ { "cuota": 19, "monto": 455 }, { "cuota": 20, "monto": 455 }, { "cuota": 21, "monto": 455 }, { "cuota": 22, "monto": 135 } ] },
+        { "fecha": "2026-01-20", "medio": "efectivo", "observacion": "Monto estimado (la planilla no lo indica).", "cuotas": [ { "cuota": 22, "monto": 320 }, { "cuota": 23, "monto": 455 }, { "cuota": 24, "monto": 455 }, { "cuota": 25, "monto": 455 }, { "cuota": 26, "monto": 455 } ] },
+        { "fecha": "2026-07-09", "medio": "efectivo", "comprobante": "133", "observacion": "Recibo N° 133 (planilla).", "cuotas": [ { "cuota": 27, "monto": 455 }, { "cuota": 28, "monto": 455 }, { "cuota": 29, "monto": 455 }, { "cuota": 30, "monto": 455 }, { "cuota": 31, "monto": 365 } ] },
+        { "fecha": "2026-12-15", "medio": "efectivo", "comprobante": "154", "observacion": "Recibo N° 154 (planilla). USD 40 a favor del cliente, aplicados a la cuota 37.", "cuotas": [ { "cuota": 31, "monto": 90 }, { "cuota": 32, "monto": 455 }, { "cuota": 33, "monto": 455 }, { "cuota": 34, "monto": 455 }, { "cuota": 35, "monto": 455 }, { "cuota": 36, "monto": 455 }, { "cuota": 37, "monto": 40 } ] }
+    ]
+}

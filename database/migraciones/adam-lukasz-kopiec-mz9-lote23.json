@@ -1,0 +1,34 @@
+{
+    "origen": "ADAM LUKASZ Y BARBARA KOPIEC.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "5",
+        "nombre": "Adam Lukasz y Barbara",
+        "apellido": "Kopiec"
+    },
+    "venta": {
+        "lote": "23",
+        "manzana": "9",
+        "superficie": 800,
+        "fecha_venta": "2024-07-01",
+        "moneda": "USD",
+        "precio_total": 26400,
+        "entrega_inicial": 0,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 1,
+        "monto_cuota": 26400,
+        "fecha_primer_vencimiento": "2024-07-31",
+        "observaciones": "Migrada de planilla (PDF). Venta al contado: USD 26.400 en un solo pago, sin entrega inicial. Propietarios: Adam Lukasz Kopiec y Barbara Kopiec. La planilla registra USD 27.670 transferidos (USD 975 el 01/07/2024 y USD 26.695 el 23/07/2024, este último marcado \"falta que se acredite\"): saldo a favor del cliente de USD 1.270, que no se carga como pago. Comisión de Gs. 293.370 no cargada. Documento del cliente pendiente (cargado como 5). Fecha de venta estimada (primer pago)."
+    },
+    "pagos": [
+        {
+            "fecha": "2024-07-01", "medio": "transferencia",
+            "observacion": "Transferencia de USD 975 (Gs. 7.215.000 según la planilla).",
+            "cuota": 1, "monto": 975
+        },
+        {
+            "fecha": "2024-07-23", "medio": "transferencia",
+            "observacion": "Transferencia de USD 26.695 (planilla: \"falta que se acredite\"). Se aplican USD 25.425 para completar el precio; los USD 1.270 restantes quedan como saldo a favor del cliente.",
+            "cuota": 1, "monto": 25425
+        }
+    ]
+}

@@ -101,7 +101,7 @@ class ImportarVenta extends Command
         $cliente->agregarAEmpresa(Empresa::LA_RESERVA);
 
         // No duplicar: un lote solo puede tener una venta activa.
-        $existe = Venta::where('estado', 'activa')->where('manzana', (string) $v['manzana'])->where('lote', (string) $v['lote'])->first();
+        $existe = Venta::whereIn('estado', ['activa', 'cancelada'])->where('manzana', (string) $v['manzana'])->where('lote', (string) $v['lote'])->first();
         if ($existe) {
             throw new RuntimeException("Manzana {$v['manzana']} lote {$v['lote']} ya tiene la venta activa #{$existe->id}. No se importó nada.");
         }
@@ -110,7 +110,36 @@ class ImportarVenta extends Command
         $dec = Moneda::decimales($moneda);
         $entrega = (float) ($v['entrega_inicial'] ?? 0);
         $financiado = round((float) $v['precio_total'] - $entrega, $dec);
-        $plan = PlanDePagos::generar($financiado, (float) ($v['tasa_interes'] ?? 0), (int) $v['cantidad_cuotas'], $v['fecha_primer_vencimiento'], $dec);
+        // Refuerzos opcionales: "refuerzos": {"cantidad": 4, "monto": 5000, "primera": "2025-08-09", "cada_meses": 12}
+        $ref = $v['refuerzos'] ?? [];
+        $refuerzos = [
+            'cantidad' => (int) ($ref['cantidad'] ?? 0),
+            'monto' => (float) ($ref['monto'] ?? 0),
+            'primera' => $ref['primera'] ?? null,
+            'cada_meses' => (int) ($ref['cada_meses'] ?? 12),
+        ];
+        // Refuerzos de montos distintos: "montos": [6359, 6460]; el plan se arma con el promedio y luego se ajusta cada uno.
+        $montosRef = array_map(fn ($m) => round((float) $m, $dec), $ref['montos'] ?? []);
+        if ($montosRef) {
+            if (count($montosRef) !== $refuerzos['cantidad']) {
+                throw new RuntimeException('"refuerzos.montos" debe tener un monto por refuerzo.');
+            }
+            $refuerzos['monto'] = round(array_sum($montosRef) / count($montosRef), $dec + 2);
+        }
+        $tieneRef = $refuerzos['cantidad'] > 0 && $refuerzos['monto'] > 0 && $refuerzos['primera'];
+        $pactada = isset($v['cuota_pactada']) ? (float) $v['cuota_pactada'] : null;
+        $plan = PlanDePagos::generar($financiado, (float) ($v['tasa_interes'] ?? 0), (int) $v['cantidad_cuotas'], $v['fecha_primer_vencimiento'], $dec, $refuerzos, $pactada);
+        if ($montosRef) {
+            $saldo = $financiado;
+            foreach ($plan as &$item) {
+                if ($item['tipo'] === Cuota::REFUERZO) {
+                    $item['capital'] = $item['monto'] = $montosRef[$item['orden'] - 1];
+                }
+                $saldo = round($saldo - $item['capital'], $dec);
+                $item['saldo_capital'] = max($saldo, 0);
+            }
+            unset($item);
+        }
 
         // Mora futura: la que indique el archivo o, si no, la configuración vigente (como el formulario).
         $config = $mora->config();
@@ -127,12 +156,18 @@ class ImportarVenta extends Command
             'fecha_entrega' => $v['fecha_entrega'] ?? null,
             'monto_financiado' => $financiado,
             'tasa_interes' => $v['tasa_interes'] ?? 0,
+            'cuota_pactada' => $pactada,
+            'refuerzos_cantidad' => $tieneRef ? $refuerzos['cantidad'] : 0,
+            'refuerzo_monto' => $tieneRef ? $refuerzos['monto'] : 0,
+            'fecha_primer_refuerzo' => $tieneRef ? $refuerzos['primera'] : null,
+            'refuerzo_cada_meses' => $refuerzos['cada_meses'] ?: 12,
             // array_key_exists: un null explícito en el archivo (p. ej. "mora_tope": null) se respeta.
             'mora_tasa' => array_key_exists('mora_tasa', $v) ? (float) $v['mora_tasa'] : ($config['activa'] ? $config['tasa'] : 0),
             'mora_dias_gracia' => array_key_exists('mora_dias_gracia', $v) ? (int) $v['mora_dias_gracia'] : $config['gracia'],
             'mora_tope' => array_key_exists('mora_tope', $v) ? $v['mora_tope'] : $config['tope'],
+            'mora_punitorio' => array_key_exists('mora_punitorio', $v) ? (float) $v['mora_punitorio'] : ($config['activa'] ? $config['punitorio'] : 0),
             'cantidad_cuotas' => $v['cantidad_cuotas'],
-            'monto_cuota' => $plan[0]['monto'],
+            'monto_cuota' => PlanDePagos::montoCuota($plan),
             'total_intereses' => round(array_sum(array_column($plan, 'interes')), $dec),
             'fecha_primer_vencimiento' => $v['fecha_primer_vencimiento'],
             'estado' => 'activa',
@@ -142,24 +177,27 @@ class ImportarVenta extends Command
         $venta->cuotas()->createMany($plan);
 
         // Si el archivo trae el monto de cada cuota, tiene que coincidir con el plan generado.
-        if (isset($v['monto_cuota']) && abs((float) $v['monto_cuota'] - (float) $plan[0]['monto']) > 0.009) {
-            throw new RuntimeException("El plan generado da cuotas de {$plan[0]['monto']}, pero el archivo dice {$v['monto_cuota']}. Revisá precio, entrega y cantidad de cuotas.");
+        $montoCuota = PlanDePagos::montoCuota($plan);
+        if (isset($v['monto_cuota']) && abs((float) $v['monto_cuota'] - $montoCuota) > 0.009) {
+            throw new RuntimeException("El plan generado da cuotas de {$montoCuota}, pero el archivo dice {$v['monto_cuota']}. Revisá precio, entrega, cantidad de cuotas y refuerzos.");
         }
 
-        // Cada pago se aplica a las cuotas que indica el archivo: {"cuota": 3, "monto": 1640}
+        // Cada pago se aplica a las cuotas que indica el archivo: {"cuota": 3, "monto": 1640} (o {"refuerzo": 1, ...})
         // o, si cubrió varias, "cuotas": [{"cuota": 7, "monto": 1640, "mora": 0}, ...].
         // "mora" es el interés por atraso que se cobró en esa cuota (además del monto).
         foreach ($datos['pagos'] ?? [] as $i => $p) {
-            $partes = $p['cuotas'] ?? [['cuota' => $p['cuota'] ?? null, 'monto' => $p['monto'] ?? 0, 'mora' => $p['mora'] ?? 0]];
+            $partes = $p['cuotas'] ?? [['cuota' => $p['cuota'] ?? null, 'refuerzo' => $p['refuerzo'] ?? null, 'monto' => $p['monto'] ?? 0, 'mora' => $p['mora'] ?? 0]];
             $aplicaciones = [];
 
             foreach ($partes as $parte) {
-                $cuota = $venta->cuotas()->where('numero', $parte['cuota'])->first()
-                    ?? throw new RuntimeException('Pago '.($i + 1).": la venta no tiene cuota {$parte['cuota']}.");
+                $esRef = isset($parte['refuerzo']);
+                $orden = $esRef ? $parte['refuerzo'] : ($parte['cuota'] ?? null);
+                $cuota = $venta->cuotas()->where('tipo', $esRef ? Cuota::REFUERZO : Cuota::CUOTA)->where('orden', $orden)->first()
+                    ?? throw new RuntimeException('Pago '.($i + 1).': la venta no tiene '.($esRef ? "el refuerzo {$orden}" : "la cuota {$orden}").'.');
                 $monto = round((float) $parte['monto'], $dec);
                 $moraCuota = round((float) ($parte['mora'] ?? 0), $dec);
                 if ($monto < 0 || $moraCuota < 0 || ($monto <= 0 && $moraCuota <= 0) || $monto > round($cuota->saldo(), $dec)) {
-                    throw new RuntimeException('Pago '.($i + 1).": el monto {$monto} no corresponde al saldo de la cuota {$cuota->numero} ({$cuota->saldo()}).");
+                    throw new RuntimeException('Pago '.($i + 1).": el monto {$monto} no corresponde al saldo de {$cuota->etiqueta()} ({$cuota->saldo()}).");
                 }
                 $aplicaciones[] = ['cuota' => $cuota, 'monto' => $monto, 'mora' => $moraCuota];
                 // Para validar bien si el mismo pago vuelve a nombrar la cuota.
@@ -196,7 +234,7 @@ class ImportarVenta extends Command
         $this->table(
             ['Cuota', 'Vence', 'Monto', 'Pagado', 'Estado', 'Fecha pago'],
             $venta->cuotas->map(fn (Cuota $c) => [
-                $c->numero, $c->fecha_vencimiento->format('d/m/Y'), $venta->dinero($c->monto, false),
+                $c->etiquetaCorta(), $c->fecha_vencimiento->format('d/m/Y'), $venta->dinero($c->monto, false),
                 $venta->dinero($c->monto_pagado, false), $c->estado, $c->fecha_pago?->format('d/m/Y') ?? '',
             ]),
         );

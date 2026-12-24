@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * Cálculo de la mora por atraso.
  *
- * - Tasa mensual de la venta, cobrada por día (tasa / 30 por cada día).
- * - Corre desde el vencimiento + días de gracia, sobre el saldo impago de la cuota
- *   (si hubo pagos parciales, cada tramo se calcula con el saldo que había en ese momento).
+ * - Mora fija: un % (tasa de la venta) sobre el saldo de la cuota, cobrado UNA sola vez
+ *   cuando la cuota queda vencida (pasados los días de gracia), sin importar cuántos días pasen.
+ *   El saldo es el que tenía la cuota en ese momento (los pagos parciales anteriores lo reducen).
  * - Tope opcional: el interés moratorio de una cuota no supera ese % del monto de la cuota.
  * - Interés punitorio: un % del moratorio (30% por defecto) que se suma al recargo.
  *   "mora" es el recargo total (moratorio + punitorio); "punitorio" es la parte punitoria.
@@ -129,11 +129,9 @@ class Mora
     {
         $venta = $cuota->venta;
         $dec = $venta->decimales();
-        $porDia = (float) $venta->mora_tasa / 100 / 30;
         $desde = $cuota->fecha_vencimiento->copy()->addDays((int) $venta->mora_dias_gracia)->startOfDay();
 
-        $saldo = (float) $cuota->monto;
-        $devengada = 0.0;
+        $saldo = (float) $cuota->monto; // saldo al entrar en mora
         $liquidada = 0.0;
 
         foreach ($aplicaciones as $a) {
@@ -141,17 +139,13 @@ class Mora
             if ($f->gt($fecha)) {
                 continue;
             }
-            if ($f->gt($desde)) {
-                $devengada += max($saldo, 0) * $porDia * $desde->diffInDays($f);
-                $desde = $f;
+            if ($f->lte($desde)) {
+                $saldo -= (float) $a->monto;
             }
-            $saldo -= (float) $a->monto;
             $liquidada += (float) $a->mora + (float) $a->mora_condonada;
         }
 
-        if ($fecha->gt($desde)) {
-            $devengada += max($saldo, 0) * $porDia * $desde->diffInDays($fecha);
-        }
+        $devengada = max($saldo, 0) * (float) $venta->mora_tasa / 100;
 
         if ($venta->mora_tope !== null && (float) $venta->mora_tope > 0) {
             $devengada = min($devengada, (float) $cuota->monto * (float) $venta->mora_tope / 100);

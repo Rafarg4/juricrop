@@ -29,7 +29,7 @@ class MoraController extends Controller
             'tope' => ['nullable', 'numeric', 'gt:0', 'max:1000'],
             'punitorio' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ], [], [
-            'tasa' => 'tasa de mora mensual',
+            'tasa' => 'mora',
             'gracia' => 'días de gracia',
             'tope' => 'tope',
             'punitorio' => 'interés punitorio',

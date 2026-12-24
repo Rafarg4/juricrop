@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'venta_id', 'numero', 'fecha_vencimiento', 'capital', 'interes', 'monto',
+    'venta_id', 'numero', 'tipo', 'orden', 'fecha_vencimiento', 'capital', 'interes', 'monto',
     'saldo_capital', 'monto_pagado', 'estado', 'fecha_pago',
 ])]
 class Cuota extends Model
@@ -18,6 +18,10 @@ class Cuota extends Model
     public const PARCIAL = 'parcial';
 
     public const PAGADA = 'pagada';
+
+    public const CUOTA = 'cuota';
+
+    public const REFUERZO = 'refuerzo';
 
     protected $table = 'cuotas';
 
@@ -43,6 +47,29 @@ class Cuota extends Model
     public function scopeVencidas(Builder $query): void
     {
         $query->where('cuotas.estado', '!=', self::PAGADA)->whereDate('cuotas.fecha_vencimiento', '<', today());
+    }
+
+    public function esRefuerzo(): bool
+    {
+        return $this->tipo === self::REFUERZO;
+    }
+
+    /** "Cuota 12" / "1° refuerzo" */
+    public function etiqueta(): string
+    {
+        return $this->esRefuerzo() ? $this->orden.'° refuerzo' : 'Cuota '.$this->orden;
+    }
+
+    /** Para tablas: "12" / "1° ref." */
+    public function etiquetaCorta(): string
+    {
+        return $this->esRefuerzo() ? $this->orden.'° ref.' : (string) $this->orden;
+    }
+
+    /** "12/48" / "1° refuerzo" ($total = cantidad de cuotas de la venta). */
+    public function etiquetaDe(int $total): string
+    {
+        return $this->esRefuerzo() ? $this->orden.'° refuerzo' : $this->orden.'/'.$total;
     }
 
     public function saldo(): float

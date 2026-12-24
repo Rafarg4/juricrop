@@ -92,7 +92,7 @@ class VentaController extends Controller
         });
 
         return redirect()->route('ventas.show', $venta)
-            ->with('success', "Venta registrada: se generaron {$venta->cantidad_cuotas} cuotas.");
+            ->with('success', "Venta registrada: se generaron {$venta->cantidad_cuotas} cuotas".($venta->refuerzos_cantidad ? " y {$venta->refuerzos_cantidad} ".($venta->refuerzos_cantidad === 1 ? 'refuerzo' : 'refuerzos') : '').'.');
     }
 
     public function show(Venta $venta, Mora $mora): View
@@ -192,20 +192,25 @@ class VentaController extends Controller
         $decimales = Moneda::decimales($data['moneda']);
         $financiado = round($data['precio_total'] - ($data['entrega_inicial'] ?? 0), $decimales);
 
+        $venta->fill([
+            ...$data,
+            'entrega_inicial' => $data['entrega_inicial'] ?? 0,
+            'tasa_interes' => $data['tasa_interes'] ?? 0,
+        ]);
+
         $plan = PlanDePagos::generar(
             $financiado,
             (float) ($data['tasa_interes'] ?? 0),
             (int) $data['cantidad_cuotas'],
             $data['fecha_primer_vencimiento'],
             $decimales,
+            $venta->refuerzosParaPlan(),
+            $data['cuota_pactada'] ?? null,
         );
 
         $venta->fill([
-            ...$data,
-            'entrega_inicial' => $data['entrega_inicial'] ?? 0,
-            'tasa_interes' => $data['tasa_interes'] ?? 0,
             'monto_financiado' => $financiado,
-            'monto_cuota' => $plan[0]['monto'],
+            'monto_cuota' => PlanDePagos::montoCuota($plan),
             'total_intereses' => round(array_sum(array_column($plan, 'interes')), $decimales),
         ])->save();
 
@@ -228,9 +233,19 @@ class VentaController extends Controller
             'tasa_interes' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'cantidad_cuotas' => ['required', 'integer', 'min:1', 'max:360'],
             'fecha_primer_vencimiento' => ['required', 'date'],
+            'cuota_pactada' => ['nullable', 'numeric', 'gt:0'],
+            'refuerzos_cantidad' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'refuerzo_monto' => ['nullable', 'required_unless:refuerzos_cantidad,0,null', 'numeric', 'gt:0'],
+            'fecha_primer_refuerzo' => ['nullable', 'required_unless:refuerzos_cantidad,0,null', 'date'],
+            'refuerzo_cada_meses' => ['nullable', 'integer', 'min:1', 'max:60'],
             'observaciones' => ['nullable', 'string', 'max:2000'],
             ...self::REGLAS_MORA,
         ], [], [
+            'cuota_pactada' => 'cuota pactada',
+            'refuerzos_cantidad' => 'cantidad de refuerzos',
+            'refuerzo_monto' => 'monto del refuerzo',
+            'fecha_primer_refuerzo' => 'primer refuerzo',
+            'refuerzo_cada_meses' => 'frecuencia de los refuerzos',
             'cliente_id' => 'cliente',
             'fecha_venta' => 'fecha de venta',
             'precio_total' => 'precio total',
@@ -248,6 +263,27 @@ class VentaController extends Controller
         if (($data['entrega_inicial'] ?? 0) >= $data['precio_total']) {
             throw ValidationException::withMessages([
                 'entrega_inicial' => 'La entrega inicial debe ser menor que el precio total (debe quedar un saldo a financiar).',
+            ]);
+        }
+
+        // Refuerzos: si no hay, se guardan en cero.
+        $cantRef = (int) ($data['refuerzos_cantidad'] ?? 0);
+        $data['refuerzos_cantidad'] = $cantRef;
+        $data['refuerzo_monto'] = $cantRef > 0 ? (float) $data['refuerzo_monto'] : 0;
+        $data['fecha_primer_refuerzo'] = $cantRef > 0 ? $data['fecha_primer_refuerzo'] : null;
+        $data['refuerzo_cada_meses'] = (int) ($data['refuerzo_cada_meses'] ?? 12) ?: 12;
+        $data['cuota_pactada'] = $data['cuota_pactada'] ?? null;
+
+        $financiado = (float) $data['precio_total'] - (float) ($data['entrega_inicial'] ?? 0);
+        $enRefuerzos = $cantRef * $data['refuerzo_monto'];
+        if ($enRefuerzos >= $financiado) {
+            throw ValidationException::withMessages([
+                'refuerzo_monto' => 'Los refuerzos no pueden cubrir todo el monto a financiar.',
+            ]);
+        }
+        if ($data['cuota_pactada'] !== null && $data['cuota_pactada'] * (int) $data['cantidad_cuotas'] + $enRefuerzos < $financiado - 0.01) {
+            throw ValidationException::withMessages([
+                'cuota_pactada' => 'Con esa cuota no se llega al monto a financiar.',
             ]);
         }
 

@@ -19,6 +19,7 @@ class Pago extends Model
         'transferencia' => 'Transferencia',
         'deposito' => 'Depósito bancario',
         'cheque' => 'Cheque',
+        'compensacion' => 'Compensación',
     ];
 
     protected $table = 'pagos';
@@ -94,7 +95,7 @@ class Pago extends Model
         return self::MEDIOS[$this->medio] ?? $this->medio;
     }
 
-    /** "Cuota 4, Cuota 5 (parcial)" — requiere cuotas cargadas. */
+    /** "N° 4, N° 5 (parcial), 1° refuerzo" — requiere cuotas cargadas. */
     public function detalleCuotas(): string
     {
         return $this->cuotas->map(function (Cuota $c) {
@@ -104,7 +105,7 @@ class Pago extends Model
                 default => '',
             };
 
-            return "N° {$c->numero}{$parcial}";
+            return ($c->esRefuerzo() ? $c->etiqueta() : "N° {$c->orden}").$parcial;
         })->implode(', ');
     }
 }

@@ -132,6 +132,39 @@
                                 <input type="date" id="fecha_primer_vencimiento" name="fecha_primer_vencimiento" value="{{ $val('fecha_primer_vencimiento') }}" required @disabled($bloqueada) @class(['is-invalid' => $err('fecha_primer_vencimiento')])>
                                 <div class="help">Las demás vencen el mismo día de cada mes.</div>
                             </div>
+
+                            <div class="field">
+                                <label for="cuota_pactada">Cuota pactada <span class="optional">(opcional)</span></label>
+                                <input type="number" id="cuota_pactada" name="cuota_pactada" value="{{ $num('cuota_pactada') }}" min="0" step="0.01" placeholder="Se calcula con la tasa" @disabled($bloqueada) @class(['is-invalid' => $err('cuota_pactada')])>
+                                @error('cuota_pactada')<div class="error"><x-icon name="alert-circle" :size="14" /> {{ $message }}</div>@else<div class="help">Monto fijo acordado; si se completa, no se usa la tasa.</div>@enderror
+                            </div>
+                        </div>
+
+                        <h4 class="form-subtitle" style="margin:18px 0 10px;font-size:14px">Refuerzos <span class="optional">(opcional)</span></h4>
+                        <div class="form-row-3">
+                            <div class="field">
+                                <label for="refuerzos_cantidad">Cantidad de refuerzos</label>
+                                <input type="number" id="refuerzos_cantidad" name="refuerzos_cantidad" value="{{ $val('refuerzos_cantidad', 0) }}" min="0" max="50" step="1" @disabled($bloqueada) @class(['is-invalid' => $err('refuerzos_cantidad')])>
+                                @error('refuerzos_cantidad')<div class="error"><x-icon name="alert-circle" :size="14" /> {{ $message }}</div>@else<div class="help">0 = sin refuerzos.</div>@enderror
+                            </div>
+                            <div class="field">
+                                <label for="refuerzo_monto">Monto de cada refuerzo</label>
+                                <input type="number" id="refuerzo_monto" name="refuerzo_monto" value="{{ $num('refuerzo_monto') }}" min="0" step="0.01" @disabled($bloqueada) @class(['is-invalid' => $err('refuerzo_monto')])>
+                                @error('refuerzo_monto')<div class="error"><x-icon name="alert-circle" :size="14" /> {{ $message }}</div>@else<div class="help">Se descuenta del monto a financiar.</div>@enderror
+                            </div>
+                            <div class="field">
+                                <label for="fecha_primer_refuerzo">Primer refuerzo</label>
+                                <input type="date" id="fecha_primer_refuerzo" name="fecha_primer_refuerzo" value="{{ $val('fecha_primer_refuerzo') }}" @disabled($bloqueada) @class(['is-invalid' => $err('fecha_primer_refuerzo')])>
+                                @error('fecha_primer_refuerzo')<div class="error"><x-icon name="alert-circle" :size="14" /> {{ $message }}</div>@enderror
+                            </div>
+                            <div class="field">
+                                <label for="refuerzo_cada_meses">Cada</label>
+                                <div class="input-suffix">
+                                    <input type="number" id="refuerzo_cada_meses" name="refuerzo_cada_meses" value="{{ $val('refuerzo_cada_meses', 12) }}" min="1" max="60" step="1" @disabled($bloqueada) @class(['is-invalid' => $err('refuerzo_cada_meses')])>
+                                    <span>meses</span>
+                                </div>
+                                @error('refuerzo_cada_meses')<div class="error"><x-icon name="alert-circle" :size="14" /> {{ $message }}</div>@else<div class="help">12 = uno por año.</div>@enderror
+                            </div>
                         </div>
                     </div>
 
@@ -139,7 +172,7 @@
                         <h3 class="form-section-title"><span class="icon-chip sm rose"><x-icon name="clock" :size="16" /></span> Mora por atraso</h3>
                         <div class="form-row-3">
                             <div class="field">
-                                <label for="mora_tasa">Tasa de mora mensual</label>
+                                <label for="mora_tasa">Mora sobre el saldo de la cuota</label>
                                 <div class="input-suffix">
                                     <input type="number" id="mora_tasa" name="mora_tasa" value="{{ $num('mora_tasa', 0) }}" min="0" max="100" step="0.001" @class(['is-invalid' => $err('mora_tasa')])>
                                     <span>%</span>

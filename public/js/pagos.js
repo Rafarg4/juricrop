@@ -47,7 +47,7 @@
             b.textContent = label + ' · ' + fmt(value);
         };
         var c = cuotas[0];
-        set('proxima', c ? 'Cuota N° ' + c.n + (c.mora > 0 ? ' + mora' : '') : '', t.proxima, !!c);
+        set('proxima', c ? (c.ref ? c.etq : 'Cuota ' + c.etq) + (c.mora > 0 ? ' + mora' : '') : '', t.proxima, !!c);
         set('vencido', 'Todo lo vencido' + (t.mora > 0 ? ' + mora' : ''), t.vencido, t.vencido > 0);
         set('total', 'Cancelar todo', round(t.saldo + t.mora - Math.min(condonado(), t.mora)), true);
         if (atajo) {
@@ -93,7 +93,7 @@
             if (aplica > 0) lineas += '<div style="font-size:12px" class="text-2">Cuota ' + fmt(aplica) + '</div>';
             var total = round(paga + aplica);
 
-            rows.push('<tr' + (total > 0 || cnd > 0 ? ' class="row-aplica"' : '') + '><td><strong>N° ' + c.n + '</strong> <span class="muted" style="font-size:12px">· ' +
+            rows.push('<tr' + (total > 0 || cnd > 0 ? ' class="row-aplica"' : '') + '><td><strong>' + c.etq + '</strong> <span class="muted" style="font-size:12px">· ' +
                 c.venc + '</span><div style="font-size:12px" class="text-2">Saldo ' + fmt(c.saldo) +
                 (c.vencida && c.mora <= 0 ? ' · <span style="color:var(--danger)">vencida</span>' : '') + '</div>' +
                 (detalle.length ? '<div style="font-size:12px">' + detalle.join('') + '</div>' : '') +

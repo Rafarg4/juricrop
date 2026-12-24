@@ -1,0 +1,25 @@
+{
+    "origen": "BARTOSZ PIOTR.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "9",
+        "nombre": "Bartosz Piotr",
+        "apellido": "Trzebuchowski"
+    },
+    "venta": {
+        "lote": "18 y 19",
+        "manzana": "9",
+        "superficie": 1933,
+        "fecha_venta": "2024-07-01",
+        "moneda": "USD",
+        "precio_total": 63789,
+        "entrega_inicial": 6379,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 1,
+        "monto_cuota": 57410,
+        "fecha_primer_vencimiento": "2024-07-31",
+        "observaciones": "Migrada de planilla (PDF). Lotes 18 (1.133 m²) y 19 (800 m²): USD 63.789 (entrega USD 6.379 + saldo USD 57.410; coincide con USD 33/m² como los demás lotes de la Mz 9). Saldo en una cuota al 31/07 (año no indicado; se tomó 2024). La planilla no registra pagos, pero dice \"YA ESTÁ TITULADO EN FECHA 26 DE JULIO 2024\": se cargó la entrega como pagada y el saldo como pagado el 26/07/2024 (fecha de titulación); confirmar. Documento del cliente pendiente (cargado como 9). Fecha de venta estimada."
+    },
+    "pagos": [
+        { "fecha": "2024-07-26", "medio": "transferencia", "observacion": "Pago del saldo estimado: la planilla no lo registra, pero el lote se tituló el 26/07/2024.", "cuota": 1, "monto": 57410 }
+    ]
+}

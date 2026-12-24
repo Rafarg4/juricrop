@@ -1,0 +1,25 @@
+{
+    "origen": "ALAN ENRIQUE.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "6",
+        "nombre": "Alan Enrique",
+        "apellido": "Nazareno Novais"
+    },
+    "venta": {
+        "lote": "1, 2 y 3",
+        "manzana": "17",
+        "superficie": 3017,
+        "fecha_venta": "2024-09-09",
+        "moneda": "USD",
+        "precio_total": 135000,
+        "entrega_inicial": 3000,
+        "tasa_interes": 0,
+        "cuota_pactada": 2979,
+        "cantidad_cuotas": 48,
+        "monto_cuota": 2979,
+        "fecha_primer_vencimiento": "2024-10-09",
+        "refuerzos": { "cantidad": 4, "monto": 5000, "primera": "2025-08-09", "cada_meses": 12 },
+        "observaciones": "Migrada de planilla (PDF). Venta de 3 lotes de la Mz 17 (XVII) por USD 135.000: lote 1 (1.000 m²), lote 2 (1.017 m²) y lote 3 (1.000 m²). Entrega inicial USD 3.000, pagada (el Dr. le entregó el recibo; fecha no indicada). 48 cuotas pactadas de USD 2.979 desde el 09/10/2024 y 4 refuerzos de USD 5.000 cada 9 de agosto (2025 a 2028). Total a pagar USD 165.992 (USD 30.992 de intereses de financiación). La planilla no tiene pagos registrados de cuotas ni refuerzos. En la planilla la cuota 11 figura con vencimiento \"agosto 2026\" y el 1° refuerzo en la tabla \"agosto 2026\": se tomaron 09/08/2025 por el orden de las cuotas y el encabezado. En el encabezado el nombre figura \"Alan\" y en las cuotas \"Allan\". Documento del cliente pendiente (cargado como 6). Fecha de venta estimada (un mes antes del primer vencimiento)."
+    },
+    "pagos": []
+}

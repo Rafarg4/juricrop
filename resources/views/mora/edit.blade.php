@@ -40,12 +40,12 @@
 
             <div class="form-row-3">
                 <div class="field">
-                    <label for="tasa">Tasa de mora mensual</label>
+                    <label for="tasa">Mora sobre el saldo de la cuota</label>
                     <div class="input-suffix">
                         <input type="number" id="tasa" name="tasa" value="{{ old('tasa', $num($config['tasa'])) }}" required min="0" max="100" step="0.001" @class(['is-invalid' => $errors->has('tasa')])>
                         <span>%</span>
                     </div>
-                    @error('tasa')<div class="error"><x-icon name="alert-circle" :size="14" /> {{ $message }}</div>@else<div class="help">Se cobra por día: tasa ÷ 30 por cada día.</div>@enderror
+                    @error('tasa')<div class="error"><x-icon name="alert-circle" :size="14" /> {{ $message }}</div>@else<div class="help">Se cobra una sola vez cuando la cuota vence, sin importar los días de atraso.</div>@enderror
                 </div>
                 <div class="field">
                     <label for="gracia">Días de gracia</label>
@@ -118,7 +118,7 @@
                     punitorio = parseFloat($('punitorio').value) || 0,
                     dias = parseInt($('ej-dias').value, 10) || 0;
                 var cobrables = Math.max(dias - gracia, 0);
-                var mora = cuota * tasa / 100 / 30 * cobrables;
+                var mora = cobrables > 0 ? cuota * tasa / 100 : 0;
                 var topado = tope > 0 && mora > cuota * tope / 100;
                 if (topado) mora = cuota * tope / 100;
                 var pun = mora * punitorio / 100;
@@ -126,7 +126,7 @@
                     + (punitorio > 0 ? ' (moratorio ' + fmt(Math.round(mora * 100) / 100) + ' + punitorio ' + fmt(Math.round(pun * 100) / 100) + ')' : '');
                 $('ej-detalle').textContent = cobrables === 0
                     ? 'Dentro de los días de gracia: no se cobra mora.'
-                    : cobrables + ' días cobrables × ' + fmt(tasa / 30) + '% diario' + (topado ? ' (limitado por el tope de ' + fmt(tope) + '%)' : '');
+                    : fmt(tasa) + '% del saldo de la cuota, una sola vez' + (topado ? ' (limitado por el tope de ' + fmt(tope) + '%)' : '');
             }
             ['tasa', 'gracia', 'tope', 'punitorio', 'ej-cuota', 'ej-dias'].forEach(function (id) { $(id).addEventListener('input', calc); });
             calc();

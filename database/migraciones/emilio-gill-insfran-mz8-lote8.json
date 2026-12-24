@@ -1,0 +1,37 @@
+{
+    "origen": "EMILIO GILL LOTE 8.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "12",
+        "nombre": "Emilio",
+        "apellido": "Gill Insfran"
+    },
+    "venta": {
+        "lote": "8",
+        "manzana": "8",
+        "superficie": 800,
+        "fecha_venta": "2024-07-15",
+        "moneda": "USD",
+        "precio_total": 23508,
+        "entrega_inicial": 0,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 12,
+        "monto_cuota": 1959,
+        "fecha_primer_vencimiento": "2024-08-15",
+        "observaciones": "Migrada de planilla (PDF). Financiado, sin entrega inicial, 12 cuotas de USD 1.959 (precio estimado USD 23.508). En la planilla figura \"LOTE: 8 (TRES)\" y \"MANZANA: 8 (NUEVE)\": se tomó lote 8 (como el nombre del archivo) y manzana 8; confirmar. Pagos por transferencia aplicados en orden según el detalle de la planilla (pagos de USD 1.959 que cancelaban el saldo de una cuota y adelantaban la siguiente). Documento del cliente pendiente (cargado como 12). Fecha de venta estimada."
+    },
+    "pagos": [
+        { "fecha": "2024-09-11", "medio": "transferencia", "banco": "Zeta", "comprobante": "9628242", "cuota": 1, "monto": 1959 },
+        { "fecha": "2024-10-23", "medio": "transferencia", "banco": "Zeta", "comprobante": "3619677", "cuota": 2, "monto": 1959 },
+        { "fecha": "2024-11-15", "medio": "transferencia", "comprobante": "6112356", "cuotas": [ { "cuota": 3, "monto": 1959 }, { "cuota": 4, "monto": 804 } ] },
+        { "fecha": "2024-12-17", "medio": "transferencia", "comprobante": "9665374", "cuotas": [ { "cuota": 4, "monto": 1155 }, { "cuota": 5, "monto": 804 } ] },
+        { "fecha": "2025-03-10", "medio": "transferencia", "banco": "Atlas", "comprobante": "250310588588", "observacion": "En la planilla la fecha figura 10/3/2024.", "cuotas": [ { "cuota": 5, "monto": 1155 }, { "cuota": 6, "monto": 804 } ] },
+        { "fecha": "2025-04-03", "medio": "transferencia", "banco": "Atlas", "comprobante": "25040360713", "cuotas": [ { "cuota": 6, "monto": 1155 }, { "cuota": 7, "monto": 804 } ] },
+        { "fecha": "2025-04-10", "medio": "transferencia", "banco": "Atlas", "comprobante": "250410523039", "cuotas": [ { "cuota": 7, "monto": 1155 }, { "cuota": 8, "monto": 804 } ] },
+        { "fecha": "2025-05-13", "medio": "transferencia", "banco": "Atlas", "comprobante": "250513582369", "cuotas": [ { "cuota": 8, "monto": 1155 }, { "cuota": 9, "monto": 804 } ] },
+        { "fecha": "2025-06-05", "medio": "transferencia", "banco": "Atlas", "comprobante": "25060556365", "cuota": 9, "monto": 804 },
+        { "fecha": "2025-06-10", "medio": "transferencia", "banco": "Atlas", "comprobante": "250610402198", "cuotas": [ { "cuota": 9, "monto": 351 }, { "cuota": 10, "monto": 1608 } ] },
+        { "fecha": "2025-06-26", "medio": "transferencia", "banco": "Atlas", "comprobante": "250626418423", "cuota": 10, "monto": 351 },
+        { "fecha": "2025-06-26", "medio": "transferencia", "banco": "Atlas", "comprobante": "250626418536", "cuota": 11, "monto": 1959 },
+        { "fecha": "2025-08-18", "medio": "transferencia", "banco": "Atlas", "comprobante": "250818523678", "cuota": 12, "monto": 1959 }
+    ]
+}

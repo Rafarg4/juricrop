@@ -112,4 +112,57 @@ class ImportarVentaTest extends TestCase
         $this->assertSame(12, Pago::count());
         $this->assertEquals(0, Pago::sum('mora'));
     }
+    public function test_venta_contado_pagada_queda_cancelada(): void
+    {
+        $this->artisan('ventas:importar', ['archivo' => base_path('database/migraciones/adam-lukasz-kopiec-mz9-lote23.json')])->assertSuccessful();
+
+        $venta = Venta::sole();
+        $this->assertSame('cancelada', $venta->estado);
+        $this->assertEquals(0, $venta->saldoPendiente());
+        $this->assertSame(2, Pago::count());
+    }
+
+    public function test_venta_con_refuerzos_y_cuota_pactada(): void
+    {
+        $this->artisan('ventas:importar', ['archivo' => base_path('database/migraciones/alan-enrique-nazareno-novais-mz17-lotes1-2-3.json')])->assertSuccessful();
+
+        $venta = Venta::with('cuotas')->sole();
+        $this->assertSame(52, $venta->cuotas->count());
+        $this->assertSame(4, $venta->refuerzos_cantidad);
+        $this->assertEquals(2979, $venta->monto_cuota);
+        $this->assertEquals(30992, $venta->total_intereses);
+        $this->assertEquals(162992, $venta->saldoPendiente());
+        $this->assertSame('1° refuerzo', $venta->cuotas->firstWhere('numero', 12)->etiqueta());
+    }
+
+    public function test_pago_de_un_refuerzo(): void
+    {
+        $datos = json_decode(file_get_contents(base_path('database/migraciones/alan-enrique-nazareno-novais-mz17-lotes1-2-3.json')), true);
+        $datos['pagos'] = [
+            ['fecha' => '2025-08-09', 'medio' => 'efectivo', 'cuotas' => [['cuota' => 1, 'monto' => 2979], ['refuerzo' => 1, 'monto' => 5000]]],
+        ];
+        $archivo = tempnam(sys_get_temp_dir(), 'venta').'.json';
+        file_put_contents($archivo, json_encode($datos));
+
+        $this->artisan('ventas:importar', ['archivo' => $archivo])->assertSuccessful();
+        @unlink($archivo);
+
+        $venta = Venta::with('cuotas')->sole();
+        $this->assertSame(Cuota::PAGADA, $venta->cuotas->first(fn ($c) => $c->esRefuerzo() && $c->orden === 1)->estado);
+        $this->assertSame('N° 1, 1° refuerzo', Pago::with('cuotas')->sole()->detalleCuotas());
+    }
+
+    public function test_refuerzos_de_montos_distintos_y_pago_por_compensacion(): void
+    {
+        $this->artisan('ventas:importar', ['archivo' => base_path('database/migraciones/daniel-armando-acosta-campuzano-mz1-lote17.json')])->assertSuccessful();
+
+        $venta = Venta::with('cuotas')->sole();
+        $refuerzos = $venta->cuotas->filter->esRefuerzo()->sortBy('orden')->values();
+        $this->assertEquals([6359, 6460], $refuerzos->pluck('monto')->map(fn ($m) => (float) $m)->all());
+        $this->assertEquals(800, $venta->monto_cuota);
+        $this->assertEquals(0, $venta->cuotas->last()->saldo_capital);
+        $this->assertEquals(19219, $venta->saldoPendiente());
+        $this->assertStringContainsString('(US$ 6.359,00 y US$ 6.460,00)', $venta->condicionesRefuerzos());
+        $this->assertSame('Compensación', Pago::orderBy('fecha')->first()->medioNombre());
+    }
 }

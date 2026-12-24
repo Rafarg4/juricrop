@@ -1,0 +1,40 @@
+{
+    "origen": "DANIEL CAMPUZANO.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "11",
+        "nombre": "Daniel Armando",
+        "apellido": "Acosta Campuzano"
+    },
+    "venta": {
+        "lote": "17",
+        "manzana": "1",
+        "superficie": 850,
+        "fecha_venta": "2024-06-04",
+        "fecha_entrega": "2024-06-04",
+        "moneda": "USD",
+        "precio_total": 33019,
+        "entrega_inicial": 1000,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 24,
+        "monto_cuota": 800,
+        "fecha_primer_vencimiento": "2024-07-15",
+        "refuerzos": { "cantidad": 2, "montos": [6359, 6460], "primera": "2025-07-15", "cada_meses": 12 },
+        "observaciones": "Migrada de planilla (PDF). Entrega inicial USD 1.000 pagada el 04/06/2024, 24 cuotas de USD 800 y 2 refuerzos: USD 6.359 (15/07/2025) y USD 6.460 (15/07/2026). Precio estimado sumando la planilla (USD 33.019). En la planilla las cuotas 17 a 24 y los refuerzos figuran \"con intereses\" (cuotas de USD 916,14 a 851,52; refuerzos USD 7.674,72 y 6.898,15, fechados 06/06/2025 y 06/06/2026): no se cargaron, el sistema calcula su propia mora. Cuotas 1 y 2 pagadas con la comisión del cliente. Pagarés de todas las cuotas: pendientes. Documento del cliente pendiente (cargado como 11)."
+    },
+    "pagos": [
+        { "fecha": "2024-10-01", "medio": "compensacion", "observacion": "Pagado con la comisión del cliente.", "cuotas": [
+            { "cuota": 1, "monto": 800 }, { "cuota": 2, "monto": 800 }
+        ] },
+        { "fecha": "2024-10-31", "medio": "deposito", "banco": "Atlas", "comprobante": "4313095", "cuotas": [
+            { "cuota": 3, "monto": 800 }, { "cuota": 4, "monto": 800 }
+        ] },
+        { "fecha": "2025-04-22", "medio": "deposito", "observacion": "Medio de pago no indicado en la planilla.", "cuotas": [
+            { "cuota": 5, "monto": 800 }, { "cuota": 6, "monto": 800 }, { "cuota": 7, "monto": 800 }, { "cuota": 8, "monto": 800 },
+            { "cuota": 9, "monto": 800 }, { "cuota": 10, "monto": 800 }, { "cuota": 11, "monto": 800 }
+        ] },
+        { "fecha": "2025-10-29", "medio": "deposito", "observacion": "Medio de pago no indicado en la planilla.", "cuotas": [
+            { "cuota": 12, "monto": 800 }, { "cuota": 13, "monto": 800 }, { "cuota": 14, "monto": 800 },
+            { "cuota": 15, "monto": 800 }, { "cuota": 16, "monto": 800 }
+        ] }
+    ]
+}

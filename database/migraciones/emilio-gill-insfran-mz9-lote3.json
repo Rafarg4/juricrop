@@ -1,0 +1,36 @@
+{
+    "origen": "EMILIO GILL.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "12",
+        "nombre": "Emilio",
+        "apellido": "Gill Insfran"
+    },
+    "venta": {
+        "lote": "3",
+        "manzana": "9",
+        "superficie": 800,
+        "fecha_venta": "2024-02-21",
+        "fecha_entrega": "2024-02-21",
+        "moneda": "USD",
+        "precio_total": 27630,
+        "entrega_inicial": 2763,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 9,
+        "monto_cuota": 2763,
+        "fecha_primer_vencimiento": "2024-03-15",
+        "observaciones": "Migrada de planilla (PDF). Financiado: entrega inicial USD 2.763 pagada el 21/02/2024 + 9 cuotas de USD 2.763 (precio estimado USD 27.630). Cuota 7: la planilla muestra pagos del 19/10/2024 y 21/11/2024 y un detalle \"300 (setiembre) + 2.763 (octubre) = 3.063 pagado\": se cargaron USD 2.463 el 19/10/2024 y USD 3.063 el 21/11/2024 (resto de la cuota 7 + cuota 8). Documento del cliente pendiente (cargado como 12, mismo cliente que Mz 8 lote 8). Fecha de venta estimada (fecha de la entrega)."
+    },
+    "pagos": [
+        { "fecha": "2024-03-22", "medio": "transferencia", "cuota": 1, "monto": 2763, "observacion": "En la planilla la fecha figura 22/03/2023." },
+        { "fecha": "2024-05-09", "medio": "transferencia", "banco": "Itaú", "cuota": 2, "monto": 2763 },
+        { "fecha": "2024-06-07", "medio": "transferencia", "banco": "Itaú", "comprobante": "1317964", "cuota": 3, "monto": 2763 },
+        { "fecha": "2024-07-12", "medio": "transferencia", "banco": "Itaú", "comprobante": "4179708", "cuota": 4, "monto": 2763 },
+        { "fecha": "2024-08-13", "medio": "transferencia", "banco": "Itaú", "comprobante": "6963431", "cuota": 5, "monto": 2763 },
+        { "fecha": "2024-08-27", "medio": "transferencia", "banco": "Zeta", "comprobante": "240827661294", "cuota": 6, "monto": 2763 },
+        { "fecha": "2024-10-19", "medio": "transferencia", "banco": "Zeta", "cuota": 7, "monto": 2463, "observacion": "Pago parcial de la cuota 7 (faltaron USD 300, según la planilla)." },
+        { "fecha": "2024-11-21", "medio": "transferencia", "banco": "Zeta", "comprobante": "241115796404", "observacion": "USD 300 de la cuota 7 + cuota 8 (planilla: \"PAGADO 3.063\"; la cuota 8 figura sin comprobante).", "cuotas": [
+            { "cuota": 7, "monto": 300 }, { "cuota": 8, "monto": 2763 }
+        ] },
+        { "fecha": "2025-01-03", "medio": "transferencia", "banco": "Atlas", "comprobante": "250103919502", "cuota": 9, "monto": 2763 }
+    ]
+}

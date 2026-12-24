@@ -1,0 +1,64 @@
+{
+    "origen": "CARLOS ALFONZO.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "10",
+        "nombre": "Carlos Gabriel",
+        "apellido": "Alfonzo Segovia"
+    },
+    "venta": {
+        "lote": "22",
+        "manzana": "1",
+        "superficie": 1000,
+        "fecha_venta": "2024-01-15",
+        "moneda": "USD",
+        "precio_total": 49959,
+        "entrega_inicial": 999,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 96,
+        "monto_cuota": 510,
+        "fecha_primer_vencimiento": "2024-02-15",
+        "observaciones": "Migrada de planilla (PDF). Financiado: entrega inicial USD 999 + 96 cuotas de USD 510 (precio estimado sumando la planilla). La cuota 1 figura de USD 509 en la planilla (subtotal 19.379 = 38 cuotas - 1): se cargó como pagada completa (diferencia de USD 1). La cuota 35 figura con vencimiento 16/12/2026; se tomó 15/12/2026. Las cuotas 19 a 23 y USD 450 de la cuota 24 se pagaron con la comisión del cliente (USD 3.000: agosto a diciembre USD 510 y enero USD 450), cargadas como compensación el 28/07/2025. Cuotas 15 y 16: la planilla muestra depósitos del 23/04, 19/05 y 27/05/2025 sin desglose; se cargaron completas el 23/04 y el 27/05. Pagarés: cuotas 1 a 9 y 38-39 entregados, cuota 40 pendiente de pagaré. Documento del cliente pendiente (cargado como 10). Fecha de venta estimada."
+    },
+    "pagos": [
+        { "cuota": 1,  "fecha": "2024-02-20", "monto": 510, "medio": "transferencia", "banco": "Finexpar", "observacion": "En la planilla figura USD 509. Pagaré entregado 12/08/2024." },
+        { "cuota": 2,  "fecha": "2024-03-18", "monto": 510, "medio": "transferencia", "banco": "Finexpar", "observacion": "Pagaré entregado 12/08/2024." },
+        { "cuota": 3,  "fecha": "2024-04-15", "monto": 510, "medio": "transferencia", "banco": "Finexpar", "observacion": "Pagaré entregado 12/08/2024." },
+        { "cuota": 4,  "fecha": "2024-05-17", "monto": 510, "medio": "transferencia", "banco": "Finexpar", "observacion": "Pagaré entregado 12/08/2024." },
+        { "cuota": 5,  "fecha": "2024-06-18", "monto": 510, "medio": "transferencia", "banco": "Finexpar", "observacion": "Pagaré entregado 26/08/2024." },
+        { "cuota": 6,  "fecha": "2024-07-15", "monto": 510, "medio": "transferencia", "banco": "Finexpar", "observacion": "Pagaré entregado 26/08/2024." },
+        { "cuota": 7,  "fecha": "2024-08-14", "monto": 510, "medio": "transferencia", "banco": "Zeta", "observacion": "Pagaré entregado 26/08/2024." },
+        { "cuota": 8,  "fecha": "2024-09-18", "monto": 510, "medio": "transferencia", "banco": "Zeta", "observacion": "Pagaré entregado 17/10/2024." },
+        { "cuota": 9,  "fecha": "2024-10-15", "monto": 510, "medio": "transferencia", "banco": "Zeta", "observacion": "Pagaré entregado 17/10/2024." },
+        { "cuota": 10, "fecha": "2024-11-19", "monto": 510, "medio": "transferencia", "banco": "Zeta" },
+        { "cuota": 11, "fecha": "2024-12-11", "monto": 510, "medio": "transferencia", "banco": "Atlas" },
+        { "cuota": 12, "fecha": "2025-01-17", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "250117655274" },
+        { "cuota": 13, "fecha": "2025-02-20", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "250220511300" },
+        { "cuota": 14, "fecha": "2025-03-20", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "250320220905", "observacion": "Fecha tomada del comprobante (la planilla dice 20/03/2024)." },
+        { "cuota": 15, "fecha": "2025-04-23", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "250423200122", "observacion": "Planilla: depósitos del 23/04/2025 y 19/05/2025." },
+        { "cuota": 16, "fecha": "2025-05-27", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "250527392397", "observacion": "Planilla: depósitos 250519895475 (19/05/2025) y 250527392397 (27/05/2025)." },
+        { "cuota": 17, "fecha": "2025-06-18", "monto": 510, "medio": "transferencia", "banco": "Zeta", "comprobante": "2506186977930" },
+        { "cuota": 18, "fecha": "2025-07-16", "monto": 510, "medio": "transferencia", "comprobante": "25071610370" },
+        { "fecha": "2025-07-28", "medio": "compensacion", "observacion": "Pagado con la comisión del cliente (USD 3.000).", "cuotas": [
+            { "cuota": 19, "monto": 510 }, { "cuota": 20, "monto": 510 }, { "cuota": 21, "monto": 510 },
+            { "cuota": 22, "monto": 510 }, { "cuota": 23, "monto": 510 }, { "cuota": 24, "monto": 450 }
+        ] },
+        { "fecha": "2025-08-19", "medio": "transferencia", "comprobante": "250819586906", "observacion": "Resto de la cuota 24 (USD 60) y cuota 25. Planilla: depósitos del 19/08 y 27/08/2025.", "cuotas": [
+            { "cuota": 24, "monto": 60 }, { "cuota": 25, "monto": 510 }
+        ] },
+        { "cuota": 26, "fecha": "2025-09-23", "monto": 510, "medio": "transferencia" },
+        { "cuota": 27, "fecha": "2025-10-21", "monto": 510, "medio": "transferencia" },
+        { "cuota": 28, "fecha": "2025-11-24", "monto": 510, "medio": "transferencia" },
+        { "cuota": 29, "fecha": "2025-12-17", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "1270038824205" },
+        { "cuota": 30, "fecha": "2026-01-21", "monto": 510, "medio": "transferencia", "banco": "Atlas" },
+        { "cuota": 31, "fecha": "2026-03-23", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "187764821" },
+        { "cuota": 32, "fecha": "2026-04-22", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "194178166" },
+        { "cuota": 33, "fecha": "2026-05-22", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "200969848", "observacion": "Recibo N° 127 (planilla)" },
+        { "cuota": 34, "fecha": "2026-06-25", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "208698598", "observacion": "Recibo N° 129 (planilla)" },
+        { "cuota": 35, "fecha": "2026-07-01", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "209993125", "observacion": "Recibo N° 130 (planilla; la fecha figura 01/07/2027)." },
+        { "cuota": 36, "fecha": "2026-08-03", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "218248694", "observacion": "Recibo N° 139 (planilla)" },
+        { "cuota": 37, "fecha": "2026-09-01", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "226618161", "observacion": "Recibo N° 141 (planilla)" },
+        { "cuota": 38, "fecha": "2026-10-02", "monto": 510, "medio": "transferencia", "banco": "Atlas", "comprobante": "235819972", "observacion": "Pagaré entregado 26/11." },
+        { "cuota": 39, "fecha": "2026-11-03", "monto": 510, "medio": "transferencia", "banco": "Atlas", "observacion": "Pagaré entregado 26/11." },
+        { "cuota": 40, "fecha": "2026-12-10", "monto": 510, "medio": "transferencia", "observacion": "Pagaré pendiente." }
+    ]
+}

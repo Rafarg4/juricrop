@@ -1,7 +1,7 @@
 @php
     use App\Support\Moneda;
     $empresa = config('empresa');
-    $conInteres = (float) $venta->tasa_interes > 0;
+    $conInteres = $venta->tieneInteres();
     $moneda = Moneda::LISTA[$venta->moneda] ?? ['nombre' => $venta->moneda, 'simbolo' => $venta->moneda];
     $m = fn ($x) => $venta->dinero($x, false);   // importe sin símbolo (tablas)
     $M = fn ($x) => $venta->dinero($x);          // importe con símbolo
@@ -82,7 +82,8 @@
             <div><div class="k">Entrega inicial{{ $venta->fecha_entrega ? ' ('.$venta->fecha_entrega->format('d/m/Y').')' : '' }}</div><div class="v">{{ $M($venta->entrega_inicial) }}</div></div>
             <div><div class="k">Monto financiado</div><div class="v">{{ $M($venta->monto_financiado) }}</div></div>
             <div><div class="k">Plan</div><div class="v big">{{ $venta->cantidad_cuotas }} cuotas de {{ $M($venta->monto_cuota) }}</div></div>
-            <div><div class="k">Tasa de interés</div><div class="v">{{ $conInteres ? rtrim(rtrim(number_format($venta->tasa_interes, 3, ',', '.'), '0'), ',').'% anual' : 'Sin interés' }}</div></div>
+            <div><div class="k">Tasa de interés</div><div class="v">{{ $venta->textoInteres() }}</div></div>
+            @if ($venta->tieneRefuerzos())<div><div class="k">Refuerzos</div><div class="v">{{ $venta->condicionesRefuerzos() }}</div></div>@endif
             <div><div class="k">Total intereses</div><div class="v">{{ $M($venta->total_intereses) }}</div></div>
             <div><div class="k">Vencimientos</div><div class="v">Día {{ $venta->fecha_primer_vencimiento->day }} de cada mes</div></div>
             <div><div class="k">Total a pagar</div><div class="v">{{ $M($totalAPagar) }}</div></div>
@@ -111,7 +112,7 @@
         <div>
             <div class="k">Próximo vencimiento</div>
             <div class="v">{{ $proxima ? $proxima->fecha_vencimiento->format('d/m/Y') : '—' }}</div>
-            <div class="s">{{ $proxima ? 'Cuota N° '.$proxima->numero.' · '.$M($proxima->saldo()) : 'Sin cuotas futuras' }}</div>
+            <div class="s">{{ $proxima ? ($proxima->esRefuerzo() ? ucfirst($proxima->etiqueta()) : 'Cuota N° '.$proxima->orden).' · '.$M($proxima->saldo()) : 'Sin cuotas futuras' }}</div>
         </div>
     </section>
     <div class="progress">
@@ -133,7 +134,7 @@
         @foreach ($cuotas as $c)
             @php $estado = $c->estadoVisible(); @endphp
             <tr @class(['vencida' => $estado === 'vencida'])>
-                <td class="c">{{ $c->numero }}</td>
+                <td class="c">{{ $c->etiquetaCorta() }}</td>
                 <td>{{ $c->fecha_vencimiento->format('d/m/Y') }}</td>
                 @if ($conInteres)
                     <td class="r">{{ $m($c->capital) }}</td>

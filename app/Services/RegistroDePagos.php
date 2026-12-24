@@ -138,5 +138,7 @@ class RegistroDePagos
             },
             'fecha_pago' => $pagado > 0 ? $aplicado->ultima : null,
         ]);
+
+        $cuota->venta->actualizarEstado();
     }
 }

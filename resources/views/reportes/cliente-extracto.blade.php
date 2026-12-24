@@ -127,7 +127,7 @@
             @foreach ($vencidas as $c)
                 <tr class="vencida">
                     <td>Lote {{ $c->venta->lote }} · Mz {{ $c->venta->manzana }}</td>
-                    <td class="c">{{ $c->numero }}/{{ $c->venta->cantidad_cuotas }}</td>
+                    <td class="c">{{ $c->etiquetaDe($c->venta->cantidad_cuotas) }}</td>
                     <td>{{ $c->fecha_vencimiento->format('d/m/Y') }}</td>
                     <td class="c">{{ (int) $c->fecha_vencimiento->diffInDays(today()) }}</td>
                     <td class="r">{{ $c->venta->dinero($c->monto) }}</td>

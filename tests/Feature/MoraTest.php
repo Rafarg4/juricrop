@@ -26,7 +26,7 @@ class MoraTest extends TestCase
         $this->travelTo('2026-01-30 10:00');
         $this->actingAs(User::first());
 
-        // 3% mensual, 5 días de gracia, sin tope.
+        // Mora fija del 3% del saldo de la cuota, 5 días de gracia, sin tope.
         $this->put('/panel/configuracion/mora', ['activa' => '1', 'tasa' => 3, 'gracia' => 5, 'tope' => ''])
             ->assertRedirect('/panel/configuracion/mora');
 
@@ -65,7 +65,7 @@ class MoraTest extends TestCase
 
         $this->assertEquals(3, $this->venta->mora_tasa);
         $this->assertSame(5, $this->venta->mora_dias_gracia);
-        $this->assertSame('3% mensual · 5 días de gracia', $this->venta->condicionesMora());
+        $this->assertSame('3% del saldo de la cuota · 5 días de gracia', $this->venta->condicionesMora());
     }
 
     public function test_solo_admin_configura_la_mora(): void
@@ -74,10 +74,16 @@ class MoraTest extends TestCase
         $this->actingAs($dev)->get('/panel/configuracion/mora')->assertForbidden();
     }
 
-    public function test_calculo_por_dia_con_gracia_y_tope(): void
+    public function test_mora_fija_con_gracia_y_tope(): void
     {
-        // 20 días de atraso − 5 de gracia = 15 días × 0,1% × 1.500.000
-        $this->assertEquals(22500, $this->moraPendiente());
+        // 3% × 1.500.000, una sola vez (no importa cuántos días de atraso).
+        $this->assertEquals(45000, $this->moraPendiente());
+
+        $this->travelTo('2026-02-14');
+        $this->assertEquals(45000, $this->moraPendiente()); // más días, misma mora
+
+        $this->travelTo('2026-02-16');
+        $this->assertEquals(90000, $this->moraPendiente()); // venció también la cuota 2
 
         $this->travelTo('2026-01-15');
         $this->assertEquals(0, $this->moraPendiente()); // todavía dentro de la gracia
@@ -95,7 +101,7 @@ class MoraTest extends TestCase
         $this->put('/panel/configuracion/mora', ['activa' => '1', 'tasa' => 6, 'gracia' => 0, 'aplicar_existentes' => '1'])
             ->assertSessionHas('success');
         $this->assertEquals(6, $this->venta->fresh()->mora_tasa);
-        $this->assertEquals(60000, $this->moraPendiente()); // 20 días × 0,2% × 1.500.000
+        $this->assertEquals(90000, $this->moraPendiente()); // 6% × 1.500.000
 
         // Apagada: no se calcula y no se puede cobrar más que el saldo.
         $this->put('/panel/configuracion/mora', ['tasa' => 6, 'gracia' => 0]);
@@ -105,29 +111,36 @@ class MoraTest extends TestCase
 
     public function test_el_pago_cubre_primero_la_mora(): void
     {
-        $this->pagar(1522500)->assertSessionHasNoErrors();
+        $this->pagar(1545000)->assertSessionHasNoErrors();
 
         $pago = Pago::first();
         $this->assertEquals(1500000, $pago->monto);
-        $this->assertEquals(22500, $pago->mora);
-        $this->assertEquals(1522500, $pago->total());
+        $this->assertEquals(45000, $pago->mora);
+        $this->assertEquals(1545000, $pago->total());
         $this->assertSame(Cuota::PAGADA, $this->cuota(1)->estado);
         $this->assertEquals(0, $this->moraPendiente());
 
         $this->get("/panel/pagos/{$pago->id}/recibo")->assertOk()
-            ->assertSee('Mora cuota 1')->assertSee('22.500')->assertSee('1.522.500');
+            ->assertSee('Mora cuota 1')->assertSee('45.000')->assertSee('1.545.000');
     }
 
-    public function test_pago_parcial_y_mora_sobre_el_saldo_que_queda(): void
+    public function test_pago_parcial_despues_del_vencimiento(): void
     {
         // Paga la mora y 500.000 de la cuota.
-        $this->pagar(522500)->assertSessionHasNoErrors();
+        $this->pagar(545000)->assertSessionHasNoErrors();
         $this->assertSame(Cuota::PARCIAL, $this->cuota(1)->estado);
         $this->assertEquals(0, $this->moraPendiente());
 
-        // 10 días después la mora corre solo sobre el 1.000.000 que falta.
+        // La mora ya se cobró: no vuelve a correr por el saldo que falta.
         $this->travelTo('2026-02-09');
-        $this->assertEquals(10000, $this->moraPendiente());
+        $this->assertEquals(0, $this->moraPendiente());
+    }
+
+    public function test_pago_parcial_antes_del_vencimiento_reduce_la_base(): void
+    {
+        // Pagó 500.000 dentro de los días de gracia: la mora es 3% del 1.000.000 que quedó.
+        $this->pagar(500000, ['fecha' => '2026-01-12'])->assertSessionHasNoErrors();
+        $this->assertEquals(30000, $this->moraPendiente());
     }
 
     public function test_si_no_alcanza_para_la_mora_la_cuota_no_se_toca(): void
@@ -139,27 +152,27 @@ class MoraTest extends TestCase
         $this->assertEquals(10000, $pago->mora);
         $this->assertSame('N° 1 (solo mora)', $pago->detalleCuotas());
         $this->assertSame(Cuota::PENDIENTE, $this->cuota(1)->estado);
-        $this->assertEquals(12500, $this->moraPendiente());
+        $this->assertEquals(35000, $this->moraPendiente());
     }
 
     public function test_no_acepta_mas_de_lo_adeudado(): void
     {
-        $this->pagar(18022501)->assertSessionHasErrors('monto');
-        $this->pagar(18022500)->assertSessionHasNoErrors();
+        $this->pagar(18045001)->assertSessionHasErrors('monto');
+        $this->pagar(18045000)->assertSessionHasNoErrors();
         $this->assertEquals(0, $this->venta->fresh()->saldoPendiente());
     }
 
     public function test_condonacion(): void
     {
-        $this->pagar(1500000, ['condonar' => 30000])->assertSessionHasErrors('condonar');
+        $this->pagar(1500000, ['condonar' => 50000])->assertSessionHasErrors('condonar');
         // Sin motivo también se acepta (es opcional).
         $this->pagar(1, ['condonar' => 1])->assertSessionHasNoErrors();
         Pago::query()->get()->each(fn ($p) => $this->post("/panel/pagos/{$p->id}/anular", ['motivo' => 'prueba']));
 
-        $this->pagar(1500000, ['condonar' => 22500, 'motivo_condonacion' => 'Acuerdo con el cliente'])->assertSessionHasNoErrors();
+        $this->pagar(1500000, ['condonar' => 45000, 'motivo_condonacion' => 'Acuerdo con el cliente'])->assertSessionHasNoErrors();
         $pago = Pago::activos()->first();
         $this->assertEquals(0, $pago->mora);
-        $this->assertEquals(22500, $pago->mora_condonada);
+        $this->assertEquals(45000, $pago->mora_condonada);
         $this->assertSame(Cuota::PAGADA, $this->cuota(1)->estado);
         $this->assertEquals(0, $this->moraPendiente());
         $this->get("/panel/pagos/{$pago->id}/recibo")->assertSee('Descuento de mora')->assertSee('Acuerdo con el cliente');
@@ -169,36 +182,36 @@ class MoraTest extends TestCase
     {
         $dev = User::factory()->conEmpresas()->create(['role_id' => Role::firstOrCreate(['slug' => 'operador'], ['name' => 'Operador'])->id]);
         $this->actingAs($dev);
-        $this->pagar(1500000, ['condonar' => 22500, 'motivo_condonacion' => 'x'])->assertForbidden();
+        $this->pagar(1500000, ['condonar' => 45000, 'motivo_condonacion' => 'x'])->assertForbidden();
         $this->assertSame(0, Pago::count());
     }
 
     public function test_anular_el_pago_devuelve_la_mora(): void
     {
-        $this->pagar(1522500);
+        $this->pagar(1545000);
         $this->post('/panel/pagos/'.Pago::first()->id.'/anular', ['motivo' => 'Error'])->assertRedirect();
 
         $this->assertSame(Cuota::PENDIENTE, $this->cuota(1)->estado);
-        $this->assertEquals(22500, $this->moraPendiente());
+        $this->assertEquals(45000, $this->moraPendiente());
     }
 
     public function test_pantallas_muestran_la_mora(): void
     {
         $this->get("/panel/ventas/{$this->venta->id}/pagos/create")->assertOk()
-            ->assertSee('de mora por atraso')->assertSee('Descuento de mora')->assertSee('"mora":22500', false);
+            ->assertSee('de mora por atraso')->assertSee('Descuento de mora')->assertSee('"mora":45000', false);
 
         $this->getJson("/panel/ventas/{$this->venta->id}/pagos/mora?fecha=2026-01-20")->assertOk()
-            ->assertJsonPath('0.mora', 7500)->assertJsonPath('0.dias', 10);
+            ->assertJsonPath('0.mora', 45000)->assertJsonPath('0.dias', 10);
 
         $this->get("/panel/ventas/{$this->venta->id}")->assertOk()
-            ->assertSee('3% mensual · 5 días de gracia')->assertSee('+ mora ₲ 22.500');
+            ->assertSee('3% del saldo de la cuota · 5 días de gracia')->assertSee('+ mora ₲ 45.000');
         $this->get("/panel/ventas/{$this->venta->id}/extracto")->assertOk()->assertSee('Mora por atraso');
-        $this->get('/panel')->assertOk()->assertSee('+ mora ₲ 22.500');
-        $this->get('/panel/reportes/morosos')->assertOk()->assertSee('₲ 22.500');
-        $this->get("/panel/reportes/clientes/{$this->venta->cliente_id}")->assertOk()->assertSee('+ mora ₲ 22.500');
-        $this->get("/panel/reportes/clientes/{$this->venta->cliente_id}/extracto")->assertOk()->assertSee('₲ 22.500');
+        $this->get('/panel')->assertOk()->assertSee('+ mora ₲ 45.000');
+        $this->get('/panel/reportes/morosos')->assertOk()->assertSee('₲ 45.000');
+        $this->get("/panel/reportes/clientes/{$this->venta->cliente_id}")->assertOk()->assertSee('+ mora ₲ 45.000');
+        $this->get("/panel/reportes/clientes/{$this->venta->cliente_id}/extracto")->assertOk()->assertSee('₲ 45.000');
 
         $filas = $this->filasExcel($this->get('/panel/reportes/morosos?exportar=excel'));
-        $this->assertFilaExcel('|PYG|1500000|22500|1522500|', $filas);
+        $this->assertFilaExcel('|PYG|1500000|45000|1545000|', $filas);
     }
 }

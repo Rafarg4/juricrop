@@ -1,0 +1,24 @@
+{
+    "origen": "ATEF MAHDY.pdf - planilla de La Reserva",
+    "cliente": {
+        "documento": "8",
+        "nombre": "Atef Mahdy",
+        "apellido": "Ghandour Acosta"
+    },
+    "venta": {
+        "lote": "26 y 27",
+        "manzana": "5",
+        "superficie": 1000,
+        "fecha_venta": "2024-04-30",
+        "moneda": "USD",
+        "precio_total": 99687,
+        "entrega_inicial": 0,
+        "tasa_interes": 0,
+        "cantidad_cuotas": 96,
+        "monto_cuota": 1028,
+        "fecha_primer_vencimiento": "2024-05-05",
+        "refuerzos": { "cantidad": 1, "monto": 999, "primera": "2024-04-30", "cada_meses": 12 },
+        "observaciones": "Migrada de planilla (PDF). Lotes 26 y 27, financiado: entrega inicial USD 999 + 96 cuotas de USD 1.028 (total USD 99.687, sin interés aparte: precio estimado sumando la planilla). La entrega inicial figura \"PENDIENTE DE PAGO\" (vencía el 30/04/2024): se cargó como \"1° refuerzo\" de USD 999 para que quede como deuda. En la planilla ninguna cuota tiene pagos registrados (al momento de la planilla se adeudaban USD 4.083: entrega + cuotas 1 a 3). La cuota 96 figura con vencimiento 05/04/2034; se tomó 05/04/2032 (sigue la secuencia mensual). Documento del cliente pendiente (cargado como 8). Fecha de venta estimada (vencimiento de la entrega)."
+    },
+    "pagos": []
+}

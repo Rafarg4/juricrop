@@ -142,7 +142,9 @@ class PagoController extends Controller
         $moras = $this->mora->deVenta($venta->setRelation('cuotas', $pendientes), $fecha);
 
         return $pendientes->map(fn (Cuota $c) => [
-            'n' => $c->numero,
+            'n' => $c->orden,
+            'ref' => $c->esRefuerzo(),
+            'etq' => $c->esRefuerzo() ? $c->etiqueta() : 'N° '.$c->orden,
             'venc' => $c->fecha_vencimiento->format('d/m/Y'),
             'saldo' => round($c->saldo(), $dec),
             'vencida' => $c->fecha_vencimiento->lt($fecha),
